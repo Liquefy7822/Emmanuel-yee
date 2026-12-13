@@ -10,8 +10,8 @@ const LISTS = {
   skills: {name:"Skill group", fields:[["group","Group name"],["items","Items, comma-separated"]]},
   projects: {name:"Project", show:true, pin:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"]]},
   achievements: {name:"Achievement", fields:[["date","Date"],["title","Title"],["note","Result / note"]]},
-  notes: {name:"Note", fields:[["title","Title"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
-  photos: {name:"Photo", fields:[["image","Photo","img"],["caption","Caption"],["date","Date"]]}
+  notes: {name:"Reflection", fields:[["title","Title"],["event","Event label (same name as the photo album)"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
+  photos: {name:"Photo", fields:[["image","Photo","img"],["event","Event / album"],["caption","Caption"],["date","Date"]]}
 };
 const SEED = {"name": "Emmanuel Yee", "handle": "Liquefy7822", "role": "Accelerating Change", "school": "Singapore Polytechnic", "location": "Singapore", "bio": "A student interested in electronics and digital citizenship. This is where I keep my work in electronics, coding and leadership: project overviews, case studies and notes on how things got made.", "email": "emmanuelyeesp@gmail.com", "github": "https://github.com/Liquefy7822", "linkedin": "https://www.linkedin.com/in/emmanuelyee", "instagram": "https://www.instagram.com/emmanuelyeet", "resume": "", "links": [], "education": [{"school": "Singapore Polytechnic", "course": "DEEE", "years": "2026-2029"}, {"school": "School of Science and Technology, Singapore", "course": "", "years": "2021-2025"}], "skills": [], "projects": [{"show": true, "pin": false, "title": "NUT-EEE", "context": "NTU Innovation Challenge 2026", "year": "2026", "tags": "Design", "status": "", "summary": "A satirical sales website for a fictional robot that pushes barrels of fuel across Saturn's moon Titan, designed in Figma.", "detail": "The joke: Earth's oil won't last forever, so NUT-EEE goes to Titan, where lakes of hydrocarbons sit on the surface (as NASA's Cassini mission found), and pushes barrels of it to a \"space gas station\" depot. Pushing beats lifting in low gravity, so the robot has one job: pushing.\n\n## Pages\n- **Home:** hero, vision and mission, the bot, why invest\n- **Product:** specs and three models: NUT-EEE LITE, NUT-EEE 1, NUT-EEE MAX\n- **Vision:** timeline and how it works\n- **Sponsors:** parody founding backers and galactic partners\n- **Contact** and **Buy:** form, model picker, checkout and confirmation screens\n\n## Design\n- Space Black `#0A0B0F` with Depot Orange `#FF6A2B` as the accent\n- Barlow Condensed for headings, Inter for body text\n- 1440px desktop frames with shared Nav, Footer and Button components, linked as a clickable prototype\n\nClaude helped draft some of the copy and set up parts of the layout; design choices and final edits are my own.\n\n*This is a parody: the company, products and backers are fictional.*\n\n[Source on GitHub](https://github.com/Liquefy7822/ntu-innovation-challenge-2026)", "role": "Designer", "stack": "Figma", "link": "https://www.figma.com/proto/I8KZ3Z3i14JFxoPjNn95MQ/IONIX-2?node-id=0-1", "image": "https://raw.githubusercontent.com/Liquefy7822/ntu-innovation-challenge-2026/main/screenshots/all-pages.png"}, {"show": true, "title": "Mobile Legends drafting helper", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A tool that helps players draft their team in Mobile Legends.", "detail": "", "role": "", "stack": "", "link": "https://mobile-legends-drafting.percyjackson.workers.dev/"}, {"show": true, "title": "Motivational-OS", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "Counts the days left to the O-level exams and helps you stay motivated.", "detail": "", "role": "", "stack": "", "link": "https://motivational-olvl.percyjackson.workers.dev/"}, {"show": true, "title": "Data viewer", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A viewer for readings from a temperature and light sensor.", "detail": "", "role": "", "stack": "", "link": "https://sit-sst-st.netlify.app/"}, {"show": true, "title": "Microclimate of a school", "context": "Research, team of three", "year": "", "tags": "Research", "status": "", "summary": "An investigation of the microclimate at different locations within a school, using microcontrollers.", "detail": "", "role": "", "stack": "Microcontrollers", "link": "https://docs.google.com/document/d/e/2PACX-1vRRfZl9K7pVCKTUbmwZoKOzb8mTXKUChUCIboiVIZFSu8LLETlcKyvgoTEP4Elq-0yO8AmSwy3tq5fq/pub"}], "achievements": [{"date": "2023-11-15", "title": "Singapore Youth Science Fair 2023", "note": "Distinction Award"}, {"date": "2023-11-15", "title": "Youth Cyber Exploration Programme 2023", "note": "Ethical hacking and cybersecurity"}, {"date": "2023-10-20", "title": "OpportunityX Program 2023", "note": "Participant"}, {"date": "2023-08-20", "title": "Singapore Science and Engineering Fair 2023", "note": "Participant"}], "accent": "#E8690C"};
 const ACCENTS = [["Amber","#E8690C"],["Blue","#007AFF"],["Green","#28A745"],["Pink","#E0245E"],["Graphite","#6E6E73"]];
@@ -23,7 +23,7 @@ const https = u => /^https:\/\//.test(u || "");
 const field = (id, label, val, kind) => `<div class="f"><label for="${id}">${esc(label)}</label>${
   kind === "area" ? `<textarea id="${id}">${esc(val)}</textarea>`
   : kind === "img" || kind === "pdf" ? `<div class="upl">${kind === "img" ? `<img class="pv" alt="" ${https(val) ? `src="${esc(val)}"` : "hidden"}>` : ""}<input type="text" id="${id}" value="${esc(val)}" placeholder="https://… or upload"><label class="btn sm" style="display:inline-flex;align-items:center">Upload<input type="file" accept="${kind === "img" ? "image/png,image/jpeg,image/webp,image/gif" : "application/pdf"}" hidden></label></div>`
-  : `<input type="text" id="${id}" value="${esc(val)}">`}</div>`;
+  : `<input type="text" id="${id}" value="${esc(val)}"${/-event$/.test(id) ? ' list="events" placeholder="e.g. NTU Innovation Challenge 2026"' : ""}>`}</div>`;
 
 function fillSingles(d = {}) {
   for (const [g, fs] of Object.entries(SINGLE))
@@ -94,12 +94,14 @@ function todos() {
     for (const [k, what] of [["detail", "Write a README for"], ["year", "Add the year for"], ["image", "Add a screenshot for"]])
       if (!val(el, k)) t.push([k + ":" + title, `${what} “${title}”`, el.querySelector(`[data-k=${k}]`)]);
   }
-  if (!$$(".item[data-list=notes]").length) t.push(["notes", "Write your first note", "[data-add=notes]"]);
+  if (!$$(".item[data-list=notes]").length) t.push(["notes", "Write your first reflection", "[data-add=notes]"]);
   if (!$$(".item[data-list=photos]").length) t.push(["photos", "Add some photos", "[data-add=photos]"]);
   return t.filter(([id]) => !skipped.has(id));
 }
 let todoT;
 function refreshTodo() {
+  // event names typed so far become suggestions, so reflections and albums use matching labels
+  $("#events").replaceChildren(...[...new Set($$("[data-k=event]").map(x => x.value.trim()).filter(Boolean))].map(v => Object.assign(document.createElement("option"), {value: v})));
   const t = todos(), box = $("#todo");
   box.hidden = !t.length;
   $("#todoN").textContent = t.length;
@@ -123,6 +125,7 @@ form.addEventListener("input", e => {
 });
 form.addEventListener("change", async e => {
   if (e.target.type === "checkbox") todoSoon();
+  if (e.target.id === "bulkFiles") return bulkUpload(e.target);
   if (e.target.type !== "file" || !e.target.files[0]) return;
   const box = e.target.closest(".upl"), txt = box.querySelector("input[type=text]"), pv = box.querySelector(".pv");
   status("Uploading…");
@@ -143,6 +146,18 @@ form.addEventListener("click", e => {
   else return;
   dirty = true; status("Unsaved changes"); todoSoon();
 });
+
+/* ---- several photos at once, all filed under one event ---- */
+async function bulkUpload(input) {
+  const files = [...input.files], event = $("#bulkEvent").value.trim();
+  for (const [i, f] of files.entries()) {
+    status(`Uploading ${i + 1} of ${files.length}…`);
+    try { item("photos", {image: await upload(f), event}); dirty = true; }
+    catch (err) { status(err.message + ` (${i} of ${files.length} uploaded)`); input.value = ""; refreshTodo(); return; }
+  }
+  input.value = ""; refreshTodo();
+  status(`Added ${files.length} photo${files.length === 1 ? "" : "s"}${event ? " to " + event : ""}. Press Save & publish to put them live.`);
+}
 
 /* ---- version history ---- */
 $("#loadHist").onclick = async () => {

@@ -19,7 +19,7 @@ const DATA = {
   skills: (F.skills || []).map(g => ({group: g.group || "", items: split(g.items)})).filter(g => g.items.length),
   projects: (F.projects || []).filter(p => p.show !== false && p.title).map((p, i) => ({...p, id: "p" + i, tags: split(p.tags), stack: split(p.stack)})),
   achievements: (F.achievements || []).filter(a => a.title).map(a => ({...a, date: String(a.date || "")})),
-  notes: (F.notes || []).filter(n => n.title || n.body).map((n, i) => ({...n, id: "n" + i, date: String(n.date || "")})).sort((a, b) => b.date.localeCompare(a.date)),
+  notes: (F.notes || []).filter(n => n.title || n.body).map((n, i) => ({...n, id: "n" + i, date: String(n.date || ""), event: String(n.event || "").trim()})).sort((a, b) => b.date.localeCompare(a.date)),
   photos: (F.photos || []).filter(p => /^https:\/\//.test(p.image || ""))
 };
 const VERSION = "4.0";
@@ -72,7 +72,7 @@ const APPS = [
   {id:"hub", title:"My Hub", icon:"hub", c:"#2D333B", size:[1000,660]},
   {id:"awards", title:"Achievements", icon:"awards", c:"#D99A00", size:[620,540], has:DATA.achievements.length},
   {id:"skills", title:"Skills & Education", icon:"cap", c:"#2E9E68", size:[700,540], has:DATA.skills.length + DATA.education.length},
-  {id:"notes", title:"Notes", icon:"note", c:"#D9A400", size:[800,540], has:DATA.notes.length},
+  {id:"notes", title:"Notebook", icon:"note", c:"#D9A400", size:[800,540], has:DATA.notes.length},
   {id:"photos", title:"Photos", icon:"photo", c:"#D9487F", size:[820,580], has:DATA.photos.length},
   {id:"resume", title:"Résumé", icon:"file", c:"#E5533D", size:[760,660], has:/^https:\/\//.test(DATA.resume || "") ? 1 : 0},
   {id:"contact", title:"Contact", icon:"globe", c:"#1F9BD1", size:[780,540]},
@@ -82,7 +82,7 @@ const APPS = [
 const A = Object.fromEntries(APPS.map(a => [a.id, a]));
 const ACCENTS = [["Amber","#E8690C"],["Blue","#007AFF"],["Green","#28A745"],["Pink","#E0245E"],["Graphite","#6E6E73"]];
 const WALLS = [["glow","Glow"],["grid","Grid"],["plain","Plain"]];
-const S = {front:null, filter:"All", q:"", repo:null, pane:"look", note:null, photo:-1};
+const S = {front:null, filter:"All", q:"", repo:null, pane:"look", note:null, photo:-1, album:null};
 const W = {};   // open windows: id -> {x, y, w, h, max, min}
 let POS = {};   // remembered window rectangles per visitor
 try { POS = JSON.parse(store.get("os-wins") || "{}") || {}; } catch (e) {}
@@ -242,16 +242,29 @@ function paintGH() { const el = win("hub")?.querySelector("#ghList"); if (el) el
 
 /* ===== Notes, Photos, Résumé ===== */
 const noteSide = () => { const cur = (DATA.notes.find(n => n.id === S.note) || DATA.notes[0])?.id;
-  return `<div class="lbl">Notes</div>` + DATA.notes.map(n => `<button data-note="${n.id}" aria-current="${cur === n.id}"><span class="nt"><b>${esc(n.title || "Untitled")}</b><small>${esc(n.date)}</small></span></button>`).join(""); };
-const vNote = () => { const n = DATA.notes.find(x => x.id === S.note) || DATA.notes[0];
-  return n ? `<article class="note">${n.date ? `<p class="v mono">${esc(n.date)}</p>` : ""}<h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div></article>` : ""; };
+  return `<div class="lbl">Notebook</div>` + DATA.notes.map(n => `<button data-note="${n.id}" aria-current="${cur === n.id}"><span class="nt"><b>${esc(n.title || "Untitled")}</b><small>${esc([n.event, n.date].filter(Boolean).join(" · "))}</small></span></button>`).join(""); };
+const vNote = () => { const n = DATA.notes.find(x => x.id === S.note) || DATA.notes[0]; if (!n) return "";
+  const pics = n.event ? DATA.photos.filter(p => albumOf(p) === n.event) : [];
+  return `<article class="note"><p class="v mono">${n.event ? `<span class="pill">${esc(n.event)}</span> ` : ""}${esc(n.date)}</p><h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div>
+    ${pics.length ? `<h2>Photos from ${esc(n.event)}</h2><div class="pgrid">${pics.map((p, i) => `<button data-album-open="${esc(n.event)}" data-idx="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}</article>`; };
+// Photos are grouped into an album per event; with no events at all, it's one flat gallery.
+const albumOf = p => String(p.event || "").trim();
+const hasAlbums = () => DATA.photos.some(albumOf);
+const albumList = () => S.album === null ? DATA.photos : DATA.photos.filter(p => albumOf(p) === S.album);
 const vPhotos = () => {
-  const n = DATA.photos.length, i = S.photo, p = DATA.photos[i];
-  if (p) return `<div class="ptool"><button class="back" data-photo="-1">${I.back}All photos</button><span class="v">${i + 1} of ${n}</span><span class="sp"></span>
+  if (S.album === null && hasAlbums()) {
+    const names = [...new Set(DATA.photos.map(albumOf))];
+    return `<div class="vhead"><h1>Photos</h1><p>${names.length} album${names.length === 1 ? "" : "s"} · ${DATA.photos.length} photos</p></div>
+    <div class="pgrid albums">${names.map(a => { const ps = DATA.photos.filter(p => albumOf(p) === a);
+      return `<button data-album="${esc(a)}"><img src="${url(ps[0].image)}" alt="" loading="lazy"><span><b>${esc(a || "Other")}</b><small>${ps.length} photo${ps.length === 1 ? "" : "s"}</small></span></button>`; }).join("")}</div>`;
+  }
+  const list = albumList(), n = list.length, i = S.photo, p = list[i], name = S.album === null ? "Photos" : S.album || "Other";
+  const up = S.album === null ? "" : `<button class="back" data-album-back>${I.back}All albums</button>`;
+  if (p) return `<div class="ptool"><button class="back" data-photo="-1">${I.back}${esc(name)}</button><span class="v">${i + 1} of ${n}</span><span class="sp"></span>
     <button class="nav" data-photo="${(i - 1 + n) % n}" aria-label="Previous photo">${I.back}</button><button class="nav" data-photo="${(i + 1) % n}" aria-label="Next photo">${I.fwd}</button></div>
     <figure class="pview"><img src="${url(p.image)}" alt="${esc(p.caption || "Photo " + (i + 1))}">${p.caption || p.date ? `<figcaption>${esc(p.caption)}${p.caption && p.date ? " · " : ""}${esc(p.date)}</figcaption>` : ""}</figure>`;
-  return `<div class="vhead"><h1>Photos</h1><p>${n} photo${n === 1 ? "" : "s"}</p></div>
-    <div class="pgrid">${DATA.photos.map((p, i) => `<button data-photo="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>`;
+  return `${up}<div class="vhead"><h1>${esc(name)}</h1><p>${n} photo${n === 1 ? "" : "s"}</p></div>
+    <div class="pgrid">${list.map((p, i) => `<button data-photo="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>`;
 };
 const embed = u => { const m = String(u).match(/drive\.google\.com\/file\/d\/([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : /\.pdf($|[?#])/i.test(u) ? u : ""; };
 const vResume = () => { const e = embed(DATA.resume);
@@ -492,6 +505,8 @@ document.addEventListener("click", async e => {
   else if (d.filter) { S.filter = d.filter; paint("hub"); }
   else if (d.act === "reload") paint("contact");
   else if (d.note) { S.note = d.note; paint("notes"); }
+  else if ("albumOpen" in d) { S.album = d.albumOpen; S.photo = +d.idx; openApp("photos"); paint("photos"); }
+  else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
   else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
   else if (b.id === "spotBtn") spot($("#spot").hidden);
   else if (d.spot) runSpot(+d.spot);
@@ -540,7 +555,7 @@ document.addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); spot($("#spot").hidden); return; }
   if (e.key === "Escape") { menu(false); spot(false); }
   if (S.front === "photos" && S.photo >= 0 && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.matches("input,textarea")) {
-    const n = DATA.photos.length; S.photo = (S.photo + (e.key === "ArrowRight" ? 1 : n - 1)) % n; paint("photos");
+    const n = albumList().length; S.photo = (S.photo + (e.key === "ArrowRight" ? 1 : n - 1)) % n; paint("photos");
   }
 });
 
@@ -551,7 +566,7 @@ function spotItems(q) {
   const all = [
     ...APPS.map(a => ({k: "App", t: a.title, icon: a.icon, run: () => openApp(a.id)})),
     ...DATA.projects.map(p => ({k: "Project", t: p.title, s: p.summary, icon: "repo", run: () => { S.repo = p.id; openApp("hub"); paint("hub"); }})),
-    ...(A.notes ? DATA.notes.map(n => ({k: "Note", t: n.title || "Untitled", s: n.date, icon: "note", run: () => { S.note = n.id; openApp("notes"); paint("notes"); }})) : []),
+    ...(A.notes ? DATA.notes.map(n => ({k: "Note", t: n.title || "Untitled", s: [n.event, n.date].filter(Boolean).join(" · "), icon: "note", run: () => { S.note = n.id; openApp("notes"); paint("notes"); }})) : []),
     ...contactRows().map(r => ({k: "Link", t: r.k, s: r.v, icon: "link", run: () => window.open(r.href, "_blank", "noopener")}))
   ];
   return (q ? all.filter(x => (x.t + " " + (x.s || "")).toLowerCase().includes(q)) : all.filter(x => x.k === "App")).slice(0, 8);
