@@ -1,71 +1,201 @@
-# Emmanuel Yee — Portfolio OS
+<div align="center">
 
-My portfolio, built as a small desktop operating system in the browser.
+# 🖥️ Emmanuel Yee — Portfolio OS
 
-**Live:** [emmanuel-yee.vercel.app](https://emmanuel-yee.vercel.app)
+### A portfolio that opens like a desktop: draggable windows, a dock, and an app for every part of my work.
 
-Instead of a scrolling landing page, the site opens as a desktop with a menu bar, a dock and draggable windows. Each part of the portfolio is an app.
+Built with **HTML** · **CSS** · **vanilla JavaScript** · **Vercel Functions** · **Vercel Blob** · **Spotify Web API**
 
-## Apps
+[![Live site](https://img.shields.io/badge/🌐_Live_site-emmanuel--yee.vercel.app-7ED957?style=for-the-badge)](https://emmanuel-yee.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed_on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com)
+[![No framework](https://img.shields.io/badge/Framework-none-3E8ED0?style=for-the-badge)](#-tech-stack)
+[![GitHub](https://img.shields.io/badge/GitHub-Liquefy7822-181717?style=for-the-badge&logo=github)](https://github.com/Liquefy7822)
 
-| App | What it shows |
-| --- | --- |
-| **About Me** | Bio, featured projects and latest recognition |
-| **My Hub** | Projects laid out like a GitHub profile: README, pinned projects, search, tag filters, and my public GitHub repos pulled in live |
-| **Achievements** | Competitions, fairs and programmes, grouped by year |
-| **Skills & Education** | Skill groups and schools |
-| **Notes** | Short write-ups, newest first |
-| **Photos** | A gallery with a full-size viewer |
-| **Résumé** | My résumé, embedded |
-| **Contact** | A browser window, with each contact link as a bookmark |
-| **Terminal** | Try `help`, `projects`, `contact` or `open hub` |
-| **System Settings** | Theme, colour scheme, accent and wallpaper |
+<br />
 
-Apps without any content yet stay hidden until something is added.
+<img src="docs/desktop-dark.jpg" alt="The portfolio in dark mode: About Me and My Hub windows snapped side by side" width="100%" />
 
-## Features
+<br /><br />
 
-- **Windows:** drag, resize, minimise, maximise, and snap to either half of the screen. Several can be open at once, and the site remembers where you left each one.
-- **Search:** press <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> to find any app, project, note or link.
-- **Noir & Blanc theme:** black and lime green in dark mode, white and ice blue in light mode. There is also a Classic scheme with a choice of accent colours.
-- **Mobile:** under 768px the desktop turns into a home screen, and each app opens full screen.
-- **Accessibility:** works with the keyboard, has visible focus rings, and respects *reduced motion*. Transitions last 160ms or less.
+> *"Instead of scrolling past my work, you open it."*
 
-## Editing content
+</div>
 
-All content is edited from a private editor at `/admin`, which asks for a password.
+---
 
-- Every field from bio to projects, notes and photos can be edited. **Save & publish** puts the changes live straight away.
-- Images and PDFs can be uploaded directly. Images are resized before they upload.
-- A **to-do list** shows what's still missing and disappears once everything is filled in.
-- **Version history** keeps the last 15 published versions, and any of them can be restored.
+## 🌟 Overview
 
-## How it works
+This is my personal portfolio, built to feel like a small operating system rather than a landing page. A menu bar, a dock and desktop icons open each part of the site as its own window. Windows can be dragged, resized, snapped side by side and minimised, and the site remembers where you left them.
 
-No framework and no build step: plain HTML, CSS and JavaScript on Vercel.
+Everything you see is edited from a private, password-protected editor at `/admin`. Pressing **Save & publish** puts changes live instantly, with no code changes or redeploys.
+
+⭐ **No framework** | ⭐ **Live editing** | ⭐ **Light & dark mode** | ⭐ **Works on mobile** | ⭐ **SEO & AI-ready**
+
+---
+
+## 👤 About Me
+
+- **Name:** Emmanuel Yee ([@Liquefy7822](https://github.com/Liquefy7822))
+- **Studying:** Diploma in Electrical & Electronic Engineering, Singapore Polytechnic
+- **Interests:** electronics, coding, digital citizenship and leadership
+- **Portfolio:** [emmanuel-yee.vercel.app](https://emmanuel-yee.vercel.app)
+- **LinkedIn:** [in/emmanuelyee](https://www.linkedin.com/in/emmanuelyee)
+- **Instagram:** [@emmanuelyeet](https://www.instagram.com/emmanuelyeet)
+
+---
+
+## 🧩 Apps
+
+| App | What's inside |
+| :--- | :--- |
+| 👤 **About Me** | Bio, featured projects and latest recognition |
+| 🗂️ **My Hub** | Projects laid out like a GitHub profile: README, pinned projects, search, tag filters, project pages with screenshots, plus my public GitHub repos pulled in live |
+| 🏅 **Achievements** | Competitions, fairs and programmes, grouped by year |
+| 🎓 **Skills & Education** | Skill groups and schools |
+| 📓 **Notebook** | Reflections on events, each with an event label. Photos from that event show underneath |
+| 🖼️ **Photos** | One album per event, with a full-size viewer you can flick through with the arrow keys |
+| 🎵 **Music** | My top artists, songs and albums on Spotify, refreshed hourly |
+| 📄 **Résumé** | My résumé, embedded |
+| 🌐 **Contact** | A browser window with each contact link as a bookmark |
+| ⌨️ **Terminal** | Try `help`, `projects`, `awards`, `contact` or `open hub` |
+| ⚙️ **System Settings** | Theme, colour scheme, accent and wallpaper |
+
+Apps with no content yet stay hidden until something is added.
+
+---
+
+## ✨ Features
+
+*   **🪟 Real window manager:** drag, resize, minimise, maximise, and snap to either half. Several windows can be open at once, and positions are remembered per visitor.
+*   **🔎 Spotlight search:** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> finds any app, project, note or link.
+*   **🐞 Noir & Blanc theme:** black and lime green in dark mode, white and ice blue in light mode, inspired by *Miraculous*. There's also a Classic scheme with five accent colours.
+*   **✏️ Private editor (`/admin`):** edit every field, upload images and PDFs, batch-upload event photos, follow a to-do list of what's missing, and restore any of the last 15 published versions.
+*   **🔐 Locked-down admin:** HTTP Basic Auth with constant-time password checks, a slow-down after wrong guesses, and a lockout after 20 failures.
+*   **🎵 Spotify integration:** the refresh token is stored AES-GCM encrypted. The client secret only lives in Vercel's encrypted environment variables.
+*   **📱 Mobile mode:** under 768px the desktop becomes a home screen, and apps open full screen.
+*   **♿ Accessible:** works with the keyboard, has visible focus rings, and respects *reduced motion*. No transition runs longer than 160ms.
+
+<div align="center">
+<img src="docs/desktop-light.jpg" alt="The portfolio in light mode" width="68%" />
+&nbsp;
+<img src="docs/mobile.jpg" alt="The portfolio on a phone" width="22%" />
+</div>
+
+---
+
+## ⚡ Tech Stack
+
+| Area | Used |
+| :--- | :--- |
+| **Front end** | Hand-written HTML, CSS (container queries, `color-mix`) and vanilla JavaScript modules. No framework, no build step |
+| **Back end** | Vercel Functions (Node.js) and Vercel Routing Middleware |
+| **Storage** | Vercel Blob for content, uploads and version history |
+| **Integrations** | GitHub REST API (public repos), Spotify Web API (top artists and tracks) |
+| **Hosting** | Vercel, auto-deployed from `main` |
+| **Fonts** | Inter, JetBrains Mono |
+
+---
+
+## 🗂️ Project Structure
 
 ```
-index.html        desktop shell
-style.css         all styles, including the Noir & Blanc theme
-app.js            window manager, apps, search and terminal
-admin/            the private editor (index.html + admin.js)
-api/data.js       GET: public content · POST: save (needs the password)
-api/upload.js     image / PDF uploads (needs the password)
-api/history.js    earlier published versions (needs the password)
-lib/auth.js       password check, plus a slow-down and lockout after wrong guesses
-middleware.js     puts everything under /admin behind the password prompt
-vercel.json       routes /admin/save, /admin/upload and /admin/history to the API
+index.html          desktop shell and SEO metadata
+style.css           all styles, including the Noir & Blanc theme
+app.js              window manager, apps, Spotlight and terminal
+admin/              private editor (index.html + admin.js)
+api/data.js         GET public content · POST save (password)
+api/upload.js       image / PDF uploads (password)
+api/history.js      earlier published versions (password)
+api/spotify.js      top artists, songs and albums · one-time Spotify login
+api/llms.js         /llms.txt profile for AI assistants
+lib/auth.js         password check, slow-down and lockout
+middleware.js       puts everything under /admin behind the password
+vercel.json         routes for /admin/*, /llms.txt
+robots.txt          crawler rules
+sitemap.xml         pages for search engines
 ```
 
-Content is stored as one JSON file in **Vercel Blob**. If nothing has been saved yet, the site shows the starter content built into `app.js`.
+---
 
-## Running your own copy
+## 🤖 SEO & AI Discoverability
 
-1. Deploy the folder to Vercel.
-2. Create a Blob store and connect it to the project. This sets `BLOB_READ_WRITE_TOKEN`.
-3. Add an `ADMIN_PASSWORD` environment variable. Use a long password.
-4. Open `/admin`, sign in, fill in your details and press **Save & publish**.
+The site is set up to be found and read correctly by search engines, social apps and AI assistants:
 
-## Credits
+*   **`robots.txt`:** lets every crawler in (search engines and AI crawlers such as GPTBot, ClaudeBot and PerplexityBot), keeps `/admin` out, and points to the sitemap.
+*   **`sitemap.xml`:** lists the pages search engines should index.
+*   **`/llms.txt`:** a plain-text profile for AI assistants, following the [llmstxt.org](https://llmstxt.org) format. It's generated from the live content, so it always matches what's on the site.
+*   **JSON-LD:** a `Person` schema with my school and social profiles.
+*   **Open Graph & Twitter cards:** a 1200×630 preview image, title and description for link previews.
+*   **Canonical URL and `noindex` on the editor:** only the real site gets indexed.
 
-Designed and built by Emmanuel Yee ([@Liquefy7822](https://github.com/Liquefy7822)), Singapore Polytechnic.
+---
+
+## ✏️ Editing Content
+
+1. Go to **`/admin`** and sign in.
+2. Edit anything, upload photos, or work through the **To do** list at the top.
+3. Press **Save & publish**. The site updates straight away.
+
+Content is stored in Vercel Blob, separate from the code, so code updates never overwrite it.
+
+---
+
+## 🚀 Running Your Own Copy
+
+1. Fork this repo and import it into Vercel.
+2. Create a **Blob store** and connect it to the project. This sets `BLOB_READ_WRITE_TOKEN`.
+3. Add environment variables:
+
+| Variable | Needed for |
+| :--- | :--- |
+| `ADMIN_PASSWORD` | Signing in to `/admin`. Use a long password |
+| `SPOTIFY_CLIENT_ID` | Music app (optional) |
+| `SPOTIFY_CLIENT_SECRET` | Music app (optional) |
+
+4. For the Music app, add `https://<your-domain>/admin/spotify/callback` as a Redirect URI in your Spotify developer app, then click **Connect Spotify** in `/admin`.
+5. Open `/admin`, fill in your details and press **Save & publish**.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Desktop shell with multi-window manager and snapping
+- [x] Password-protected live editor with version history
+- [x] My Hub (GitHub-style projects) and live GitHub repos
+- [x] Notebook with event labels and per-event photo albums
+- [x] Spotify Music app
+- [x] SEO: sitemap, robots, `llms.txt`, Open Graph
+- [ ] Contact form
+- [ ] Custom domain
+
+---
+
+## 💬 FAQ
+
+<details>
+<summary><b>Why no framework?</b></summary>
+<br />
+The site is small enough that plain HTML, CSS and JavaScript keep it fast and simple. There is no build step, so every file you see is what the browser runs.
+</details>
+
+<details>
+<summary><b>Does editing in /admin change this repo?</b></summary>
+<br />
+No. Content lives in Vercel Blob and goes live instantly. This repo holds the code: how the site looks and works.
+</details>
+
+<details>
+<summary><b>Is my Spotify data or admin password in the code?</b></summary>
+<br />
+No. Secrets live only in Vercel's environment variables, and the Spotify login is stored encrypted.
+</details>
+
+---
+
+<div align="center">
+
+**Designed and built by [Emmanuel Yee (@Liquefy7822)](https://github.com/Liquefy7822)** · Singapore Polytechnic
+
+🌐 **[Live site](https://emmanuel-yee.vercel.app)** · 💼 **[LinkedIn](https://www.linkedin.com/in/emmanuelyee)** · 📸 **[Instagram](https://www.instagram.com/emmanuelyeet)**
+
+</div>
