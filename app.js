@@ -11,7 +11,9 @@ async function load() {
   } catch (e) {}
   return SEED;
 }
+const MUSIC_P = fetch("/api/spotify").then(r => r.ok ? r.json() : null).catch(() => null);
 const F = await load();
+const MUSIC = await Promise.race([MUSIC_P, new Promise(r => setTimeout(() => r(null), 3000))]);
 const DATA = {
   ...F,
   links: [["GitHub", F.github], ["LinkedIn", F.linkedin], ["Instagram", F.instagram]].map(([label, url]) => ({label, url})).concat(F.links || []).filter(l => l.url),
@@ -64,6 +66,7 @@ const I = {
   sun: P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: P('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  music: P('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
   snapL: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7a2 2 0 0 1 2-2h7v14H5a2 2 0 0 1-2-2z" fill="currentColor"/>'),
   snapR: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7z" fill="currentColor"/>')
 };
@@ -75,6 +78,7 @@ const APPS = [
   {id:"notes", title:"Notebook", icon:"note", c:"#D9A400", size:[800,540], has:DATA.notes.length},
   {id:"photos", title:"Photos", icon:"photo", c:"#D9487F", size:[820,580], has:DATA.photos.length},
   {id:"resume", title:"Résumé", icon:"file", c:"#E5533D", size:[760,660], has:/^https:\/\//.test(DATA.resume || "") ? 1 : 0},
+  {id:"music", title:"Music", icon:"music", c:"#1DB954", size:[880,620], has:MUSIC?.tracks?.length ? 1 : 0},
   {id:"contact", title:"Contact", icon:"globe", c:"#1F9BD1", size:[780,540]},
   {id:"terminal", title:"Terminal", icon:"terminal", c:"#3A3A40", size:[660,420]},
   {id:"prefs", title:"System Settings", icon:"prefs", c:"#8E8E93", size:[780,540]}
@@ -271,6 +275,14 @@ const vResume = () => { const e = embed(DATA.resume);
   return `<div class="browser"><div class="btool"><div class="addr">${I.file}<span><b>${esc(DATA.name)}</b> — Résumé</span></div><a class="btn small" href="${url(DATA.resume)}" target="_blank" rel="noopener">Open ${I.ext}</a></div>
   ${e ? `<iframe class="pdf" src="${url(e)}" title="Résumé of ${esc(DATA.name)}"></iframe>` : `<div class="bpage"><h1>Résumé</h1><p class="lede">My résumé is hosted elsewhere.</p>${linkBtn(DATA.resume, "Open résumé", true)}</div>`}</div>`; };
 
+const cover = u => url(u) ? `<img src="${url(u)}" alt="" loading="lazy">` : `<span class="noart">${I.music}</span>`;
+const ext = u => url(u) ? `href="${url(u)}" target="_blank" rel="noopener"` : "";
+const vMusic = () => `<div class="vhead"><h1>Music</h1><p>What I've played most on Spotify over the last 6 months.</p></div>
+  ${MUSIC.artists.length ? `<h2>Top artists</h2><div class="mgrid">${MUSIC.artists.map(a => `<a class="mcard round" ${ext(a.url)}>${cover(a.image)}<b>${esc(a.name)}</b></a>`).join("")}</div>` : ""}
+  <h2>Top songs</h2><ol class="tracks">${MUSIC.tracks.map((t, i) => `<li><a ${ext(t.url)}><span class="n mono">${i + 1}</span>${cover(t.album.image)}<span class="tt"><b>${esc(t.name)}</b><small>${esc([t.artist, t.album.name].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ol>
+  ${MUSIC.albums.length ? `<h2>Top albums</h2><div class="mgrid">${MUSIC.albums.map(a => `<a class="mcard" ${ext(a.url)}>${cover(a.image)}<b>${esc(a.name)}</b><small>${esc(a.artist)}</small></a>`).join("")}</div>` : ""}
+  <p class="v" style="margin-top:20px;font-size:12px">Data from Spotify.</p>`;
+
 const vHub = () => { const p = S.repo && DATA.projects.find(x => x.id === S.repo); return p ? vRepo(p) : vHubHome(); };
 
 const vAwards = () => {
@@ -343,7 +355,7 @@ const body = id => id === "hub" ? `<div class="main flush">${vHub()}</div>`
   : id === "resume" ? vResume()
   : id === "prefs" ? splitView(prefSide(), S.pane === "about" ? vInfo() : vLook())
   : id === "terminal" ? vTerm()
-  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos})[id]()}</div>`;
+  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos, music:vMusic})[id]()}</div>`;
 
 /* ===== terminal ===== */
 function exec(cmd) {
