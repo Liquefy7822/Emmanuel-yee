@@ -239,6 +239,7 @@ img.av{object-fit:cover;padding:0;background:var(--fill)}
 .pview figcaption{color:var(--ink2);font-size:13px}
 .side .nt{display:grid;white-space:normal;text-align:left;line-height:1.3}.side .nt small{opacity:.75;font-size:11.5px}
 .note{max-width:70ch}.note h1{font-size:28px;margin:4px 0 14px}.flushmd{padding:0}
+.albums button{position:relative}.albums span{position:absolute;inset:auto 0 0;display:grid;padding:24px 10px 8px;text-align:left;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.7))}.albums small{opacity:.85;font-size:11.5px}
 .pdf{flex:1;width:100%;border:0;background:#fff}
 /* Spotlight */
 #spotBtn svg{width:15px;height:15px}
