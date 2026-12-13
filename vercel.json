@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/admin/save", "destination": "/api/data" },
+    { "source": "/admin/upload", "destination": "/api/upload" },
+    { "source": "/admin/history", "destination": "/api/history" }
+  ],
+  "headers": [{ "source": "/admin/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }]
+}

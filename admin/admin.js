@@ -1,0 +1,194 @@
+{
+const SINGLE = {
+  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["photo","Profile photo","","img"]],
+  contact: [["email","Email",""],["github","GitHub URL",""],["linkedin","LinkedIn URL",""],["instagram","Instagram URL",""],["resume","Résumé (upload a PDF or paste a link)","","pdf"]],
+  hub: [["hubReadme","README","","area"]]
+};
+const LISTS = {
+  links: {name:"Link", fields:[["label","Label"],["url","URL"]]},
+  education: {name:"School", fields:[["school","School"],["course","Course / programme"],["years","Years (e.g. 2025–2028)"]]},
+  skills: {name:"Skill group", fields:[["group","Group name"],["items","Items, comma-separated"]]},
+  projects: {name:"Project", show:true, pin:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"]]},
+  achievements: {name:"Achievement", fields:[["date","Date"],["title","Title"],["note","Result / note"]]},
+  notes: {name:"Note", fields:[["title","Title"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
+  photos: {name:"Photo", fields:[["image","Photo","img"],["caption","Caption"],["date","Date"]]}
+};
+const SEED = {"name": "Emmanuel Yee", "handle": "Liquefy7822", "role": "Accelerating Change", "school": "Singapore Polytechnic", "location": "Singapore", "bio": "A student interested in electronics and digital citizenship. This is where I keep my work in electronics, coding and leadership: project overviews, case studies and notes on how things got made.", "email": "emmanuelyeesp@gmail.com", "github": "https://github.com/Liquefy7822", "linkedin": "https://www.linkedin.com/in/emmanuelyee", "instagram": "https://www.instagram.com/emmanuelyeet", "resume": "", "links": [], "education": [{"school": "Singapore Polytechnic", "course": "DEEE", "years": "2026-2029"}, {"school": "School of Science and Technology, Singapore", "course": "", "years": "2021-2025"}], "skills": [], "projects": [{"show": true, "title": "Mobile Legends drafting helper", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A tool that helps players draft their team in Mobile Legends.", "detail": "", "role": "", "stack": "", "link": "https://mobile-legends-drafting.percyjackson.workers.dev/"}, {"show": true, "title": "Motivational-OS", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "Counts the days left to the O-level exams and helps you stay motivated.", "detail": "", "role": "", "stack": "", "link": "https://motivational-olvl.percyjackson.workers.dev/"}, {"show": true, "title": "Data viewer", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A viewer for readings from a temperature and light sensor.", "detail": "", "role": "", "stack": "", "link": "https://sit-sst-st.netlify.app/"}, {"show": true, "title": "Microclimate of a school", "context": "Research, team of three", "year": "", "tags": "Research", "status": "", "summary": "An investigation of the microclimate at different locations within a school, using microcontrollers.", "detail": "", "role": "", "stack": "Microcontrollers", "link": "https://docs.google.com/document/d/e/2PACX-1vRRfZl9K7pVCKTUbmwZoKOzb8mTXKUChUCIboiVIZFSu8LLETlcKyvgoTEP4Elq-0yO8AmSwy3tq5fq/pub"}], "achievements": [{"date": "2023-11-15", "title": "Singapore Youth Science Fair 2023", "note": "Distinction Award"}, {"date": "2023-11-15", "title": "Youth Cyber Exploration Programme 2023", "note": "Ethical hacking and cybersecurity"}, {"date": "2023-10-20", "title": "OpportunityX Program 2023", "note": "Participant"}, {"date": "2023-08-20", "title": "Singapore Science and Engineering Fair 2023", "note": "Participant"}], "accent": "#E8690C"};
+const ACCENTS = [["Amber","#E8690C"],["Blue","#007AFF"],["Green","#28A745"],["Pink","#E0245E"],["Graphite","#6E6E73"]];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+let uid = 0, accent = "#E8690C";
+
+const https = u => /^https:\/\//.test(u || "");
+const field = (id, label, val, kind) => `<div class="f"><label for="${id}">${esc(label)}</label>${
+  kind === "area" ? `<textarea id="${id}">${esc(val)}</textarea>`
+  : kind === "img" || kind === "pdf" ? `<div class="upl">${kind === "img" ? `<img class="pv" alt="" ${https(val) ? `src="${esc(val)}"` : "hidden"}>` : ""}<input type="text" id="${id}" value="${esc(val)}" placeholder="https://… or upload"><label class="btn sm" style="display:inline-flex;align-items:center">Upload<input type="file" accept="${kind === "img" ? "image/png,image/jpeg,image/webp,image/gif" : "application/pdf"}" hidden></label></div>`
+  : `<input type="text" id="${id}" value="${esc(val)}">`}</div>`;
+
+function fillSingles(d = {}) {
+  for (const [g, fs] of Object.entries(SINGLE))
+    $("#g-" + g).innerHTML = fs.map(([k, l, def, a]) => field("f-" + k, l, d[k] ?? def, a)).join("");
+}
+function item(list, v = {}) {
+  const L = LISTS[list], n = ++uid;
+  const el = document.createElement("div");
+  el.className = "item" + (L.show && v.show === false ? " off" : "");
+  el.dataset.list = list;
+  el.innerHTML = `<div class="ihead"><b>${L.name}</b><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
+    L.fields.map(([k, l, a]) => field(`i${n}-${k}`, l, v[k], a)).join("");
+  el.querySelectorAll("input[type=text],textarea").forEach((x, i) => x.dataset.k = L.fields[i][0]);
+  $("#l-" + list).append(el);
+}
+function fillLists(d) {
+  for (const list in LISTS) { $("#l-" + list).innerHTML = ""; (d[list] ?? SEED[list] ?? []).forEach(v => item(list, v)); }
+}
+function swatches() {
+  $("#sw").innerHTML = ACCENTS.map(([n, c]) => `<button type="button" style="background:${c}" data-c="${c}" aria-label="${n}" title="${n}" aria-pressed="${accent.toUpperCase() === c}"></button>`).join("") +
+    `<input type="text" id="accent" value="${esc(accent)}" aria-label="Custom hex colour" maxlength="7">`;
+  document.documentElement.style.setProperty("--accent", /^#[0-9a-f]{6}$/i.test(accent) ? accent : "#E8690C");
+}
+function collect() {
+  const d = {};
+  for (const fs of Object.values(SINGLE)) for (const [k] of fs) d[k] = $("#f-" + k).value.trim();
+  for (const list in LISTS) d[list] = [...document.querySelectorAll(`.item[data-list=${list}]`)].map(el => {
+    const o = {}; el.querySelectorAll("[data-k]").forEach(x => o[x.dataset.k] = x.type === "checkbox" ? x.checked : x.value.trim()); return o;
+  }).filter(o => Object.values(o).some(v => typeof v === "string" && v));
+  d.accent = accent;
+  return d;
+}
+
+/* ---- loading & saving ---- */
+let dirty = false, busy = false;
+const status = (t, ok) => { $("#status").innerHTML = ok ? `<b>●</b> ${esc(t)}` : esc(t); };
+function fill(d) { fillSingles(d); fillLists(d); accent = d.accent || accent; swatches(); refreshTodo(); }
+
+/* ---- uploads (images are shrunk in the browser first) ---- */
+async function shrink(file, max = 1600) {
+  const img = await createImageBitmap(file), k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(b => res(b || file), "image/jpeg", 0.86));
+}
+async function upload(file) {
+  const blob = /^image\/(png|jpeg|webp)$/.test(file.type) ? await shrink(file) : file;
+  const r = await fetch("/admin/upload", {method: "POST", headers: {"content-type": blob.type}, body: blob});
+  const res = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(res.error || "Upload failed (" + r.status + ").");
+  return res.url;
+}
+
+/* ---- to-do list: computed from what's still empty; disappears when everything is filled or skipped ---- */
+const $$ = s => [...document.querySelectorAll(s)];
+let skipped;
+try { skipped = new Set(JSON.parse(localStorage.getItem("todo-skipped") || "[]")); } catch (e) { skipped = new Set(); }
+function todos() {
+  const t = [], val = (root, k) => (root.querySelector(`[data-k=${k}]`)?.value || "").trim(), one = id => ($("#" + id)?.value || "").trim();
+  if (!one("f-hubReadme")) t.push(["hub-readme", "Write your My Hub README", "#f-hubReadme"]);
+  if (!one("f-photo")) t.push(["photo", "Add a profile photo", "#f-photo"]);
+  if (!one("f-resume")) t.push(["resume", "Add your résumé (upload a PDF or paste a link)", "#f-resume"]);
+  if (!$$(".item[data-list=skills]").some(el => val(el, "items"))) t.push(["skills", "Add your skills", "[data-add=skills]"]);
+  const projects = $$(".item[data-list=projects]").filter(el => el.querySelector("[data-k=show]").checked);
+  if (projects.length && !projects.some(el => el.querySelector("[data-k=pin]").checked)) t.push(["pin", "Pin your best projects (tick Pin)", "#s-proj"]);
+  for (const el of projects) {
+    const title = val(el, "title") || "untitled project";
+    for (const [k, what] of [["detail", "Write a README for"], ["year", "Add the year for"], ["image", "Add a screenshot for"]])
+      if (!val(el, k)) t.push([k + ":" + title, `${what} “${title}”`, el.querySelector(`[data-k=${k}]`)]);
+  }
+  if (!$$(".item[data-list=notes]").length) t.push(["notes", "Write your first note", "[data-add=notes]"]);
+  if (!$$(".item[data-list=photos]").length) t.push(["photos", "Add some photos", "[data-add=photos]"]);
+  return t.filter(([id]) => !skipped.has(id));
+}
+let todoT;
+function refreshTodo() {
+  const t = todos(), box = $("#todo");
+  box.hidden = !t.length;
+  $("#todoN").textContent = t.length;
+  $("#todoList").replaceChildren(...t.map(([id, text, target]) => {
+    const li = document.createElement("li"), go = document.createElement("button"), x = document.createElement("button");
+    go.type = x.type = "button"; go.className = "go"; go.textContent = text;
+    go.onclick = () => { const el = typeof target === "string" ? $(target) : target; el?.scrollIntoView({block: "center"}); el?.focus?.({preventScroll: true}); };
+    x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label", "Skip: " + text);
+    x.onclick = () => { skipped.add(id); try { localStorage.setItem("todo-skipped", JSON.stringify([...skipped])); } catch (e) {} refreshTodo(); };
+    li.append(go, x); return li;
+  }));
+}
+const todoSoon = () => { clearTimeout(todoT); todoT = setTimeout(refreshTodo, 250); };
+
+const form = $("#form");
+form.addEventListener("input", e => {
+  if (e.target.id === "accent") { accent = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty("--accent", accent); }
+  if (e.target.dataset.k === "show") e.target.closest(".item").classList.toggle("off", !e.target.checked);
+  if (e.target.closest(".upl") && e.target.type === "text") { const pv = e.target.closest(".upl").querySelector(".pv"); if (pv) { pv.hidden = !https(e.target.value); if (https(e.target.value)) pv.src = e.target.value; } }
+  dirty = true; status("Unsaved changes"); todoSoon();
+});
+form.addEventListener("change", async e => {
+  if (e.target.type === "checkbox") todoSoon();
+  if (e.target.type !== "file" || !e.target.files[0]) return;
+  const box = e.target.closest(".upl"), txt = box.querySelector("input[type=text]"), pv = box.querySelector(".pv");
+  status("Uploading…");
+  try {
+    txt.value = await upload(e.target.files[0]);
+    if (pv) { pv.src = txt.value; pv.hidden = false; }
+    dirty = true; status("Uploaded. Press Save & publish to put it live."); refreshTodo();
+  } catch (err) { status(err.message); }
+  e.target.value = "";
+});
+form.addEventListener("submit", e => e.preventDefault());
+form.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.add) { item(b.dataset.add); $("#l-" + b.dataset.add).lastElementChild.querySelector("input[type=text]").focus(); }
+  else if (b.hasAttribute("data-del")) b.closest(".item").remove();
+  else if (b.hasAttribute("data-up")) { const it = b.closest(".item"); if (it.previousElementSibling) it.parentNode.insertBefore(it, it.previousElementSibling); }
+  else if (b.dataset.c) { accent = b.dataset.c; swatches(); }
+  else return;
+  dirty = true; status("Unsaved changes"); todoSoon();
+});
+
+/* ---- version history ---- */
+$("#loadHist").onclick = async () => {
+  const box = $("#hist");
+  try {
+    const r = await fetch("/admin/history", {cache: "no-store"}), list = await r.json();
+    if (!r.ok) throw new Error(list.error || "Couldn't load history.");
+    box.innerHTML = list.length ? "" : `<div class="f"><span class="hint">No earlier versions yet. They appear after your next save.</span></div>`;
+    for (const v of list) {
+      const row = document.createElement("div"), when = document.createElement("span"), b = document.createElement("button");
+      row.className = "hrow"; when.textContent = new Date(v.at).toLocaleString(); b.className = "btn sm"; b.type = "button"; b.textContent = "Restore";
+      b.onclick = async () => {
+        if (dirty && !confirm("Replace your unsaved changes with this version?")) return;
+        const rr = await fetch("/admin/history?id=" + encodeURIComponent(v.id), {cache: "no-store"});
+        if (!rr.ok) return status("Couldn't load that version.");
+        fill(await rr.json()); dirty = true; status("Restored the version from " + when.textContent + ". Press Save & publish to make it live."); scrollTo({top: 0});
+      };
+      row.append(when, b); box.append(row);
+    }
+  } catch (e) { status(e.message); }
+};
+addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
+
+$("#save").onclick = async () => {
+  if (busy) return;
+  const d = collect();
+  if (!d.name) { status("Name can't be empty."); $("#f-name").focus(); return; }
+  busy = true; status("Saving…");
+  try {
+    const r = await fetch("/admin/save", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(d)});
+    const res = await r.json().catch(() => ({}));
+    if (r.ok) {
+      dirty = false;
+      status("Published " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + ". Refresh the live site to see it.", true);
+    } else status((res.error || "Save failed (" + r.status + ")") + (r.status === 401 ? " Reload the page and sign in again; copy anything you need first." : " Your edits are still here."));
+  } catch (e) { status("Network error, nothing saved. Your edits are still here."); }
+  busy = false;
+};
+
+/* ---- start ---- */
+fill(SEED);
+(async () => {
+  try {
+    const r = await fetch("/api/data", {cache: "no-store"});
+    if (r.ok) { const d = await r.json(); if (d && typeof d.name === "string") { fill(d); status("Loaded the live content.", true); return; } }
+    status(r.status === 404 ? "Nothing published yet. These are your starting answers." : "Couldn't load the live content (" + r.status + "). Showing your starting answers.");
+  } catch (e) { status("Couldn't reach the site. Showing your starting answers."); }
+})();
+}
