@@ -27,7 +27,7 @@ const field = (id, label, val, kind) => `<div class="f"><label for="${id}">${esc
 
 function fillSingles(d = {}) {
   for (const [g, fs] of Object.entries(SINGLE))
-    $("#g-" + g).innerHTML = fs.map(([k, l, def, a]) => field("f-" + k, l, d[k] ?? def, a)).join("");
+    $("#g-" + g).innerHTML = fs.map(([k, l, def, a]) => field("f-" + k, l, d[k] ?? SEED[k] ?? def, a)).join("");
 }
 function item(list, v = {}) {
   const L = LISTS[list], n = ++uid;

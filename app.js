@@ -16,6 +16,7 @@ const F = await load();
 const MUSIC = await Promise.race([MUSIC_P, new Promise(r => setTimeout(() => r(null), 3000))]);
 const DATA = {
   ...F,
+  tally: F.tally ?? SEED.tally, // content saved before this field existed has none
   links: [["GitHub", F.github], ["LinkedIn", F.linkedin], ["Instagram", F.instagram]].map(([label, url]) => ({label, url})).concat(F.links || []).filter(l => l.url),
   education: (F.education || []).filter(e => e.school),
   skills: (F.skills || []).map(g => ({group: g.group || "", items: split(g.items)})).filter(g => g.items.length),
