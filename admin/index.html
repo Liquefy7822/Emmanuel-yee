@@ -73,7 +73,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
 <div class="win">
   <div class="tbar"><div class="lights"><i style="background:#FF5F56"></i><i style="background:#FFBD2E"></i><i style="background:#27C93F"></i></div><span>Portfolio editor</span><span></span></div>
   <div class="wbody">
-    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
+    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-music">Music</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
     <main>
       <h1>Edit your portfolio</h1>
       <p class="sub">Change anything below, then press Save &amp; publish. Changes go live as soon as you save. Blank fields stay hidden on the site.</p>
@@ -102,6 +102,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
         <h2 id="s-photos">Photos</h2><p class="hint">Photos with the same event name form one album in the Photos app. Images are resized before upload.</p>
         <div class="group"><div class="f"><label for="bulkEvent">Upload many</label><div class="upl"><input type="text" id="bulkEvent" list="events" placeholder="Event / album name"><label class="btn sm" style="display:inline-flex;align-items:center">Choose photos…<input type="file" id="bulkFiles" multiple accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div></div></div><div style="height:10px"></div>
         <div id="l-photos"></div><button class="btn sm" type="button" data-add="photos">Add photo</button>
+        <h2 id="s-music">Music</h2><p class="hint">Shows your top artists, songs and albums from Spotify in a Music app. Connect once; it stays connected. The list refreshes about once an hour.</p>
+        <div class="group"><div class="f"><label>Spotify</label><span><a class="btn" href="/admin/spotify" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Connect Spotify</a> <span class="hint" id="spStatus"></span></span></div></div>
         <h2 id="s-look">Look</h2>
         <div class="group"><div class="f"><label for="accent">Accent colour</label><div class="sw" id="sw"></div></div></div>
 </form>

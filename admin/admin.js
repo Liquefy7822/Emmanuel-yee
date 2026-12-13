@@ -198,6 +198,7 @@ $("#save").onclick = async () => {
 };
 
 /* ---- start ---- */
+if (new URLSearchParams(location.search).get("spotify") === "connected") $("#spStatus").textContent = "Connected. The Music app appears on the site within a minute.";
 fill(SEED);
 (async () => {
   try {
