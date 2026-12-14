@@ -195,6 +195,24 @@ async function bulkUpload(input) {
   status(`Added ${files.length} photo${files.length === 1 ? "" : "s"}${event ? " to " + event : ""}. Press Save & publish to put them live.`);
 }
 
+/* ---- Visitors: Vercel Web Analytics numbers via /admin/stats ---- */
+async function loadStats() {
+  const box = $("#stats"), fmt = n => Number(n).toLocaleString();
+  box.innerHTML = `<div class="f"><span class="hint">Loading…</span></div>`;
+  try {
+    const r = await fetch("/admin/stats", {cache: "no-store"}), s = await r.json();
+    if (s.error === "setup") throw new Error("Not set up yet: in Vercel, turn on Web Analytics for this project, create an access token (Account Settings → Tokens) and add it as an environment variable named VERCEL_TOKEN, then redeploy.");
+    if (!r.ok) throw new Error(s.error || "Couldn't load stats (" + r.status + ").");
+    const max = Math.max(1, ...s.days.map(d => d.pageviews)), list = rows => rows.length ? rows.map(x => `<p><span>${esc(x.name)}</span><b>${fmt(x.pageviews)}</b></p>`).join("") : `<p><span class="hint">None yet</span></p>`;
+    box.innerHTML = `<div class="nums"><div><b>${fmt(s.d7.visitors)}</b><span>visitors, 7 days</span></div><div><b>${fmt(s.d7.pageviews)}</b><span>page views, 7 days</span></div><div><b>${fmt(s.d30.visitors)}</b><span>visitors, 30 days</span></div><div><b>${fmt(s.d30.pageviews)}</b><span>page views, 30 days</span></div></div>
+      <div class="bars" aria-label="Page views per day, last 30 days">${s.days.map(d => `<i style="height:${Math.max(2, d.pageviews / max * 100)}%" title="${esc(d.date)}: ${fmt(d.pageviews)} views"></i>`).join("")}</div>
+      <div class="tops"><div><h3>Top referrers</h3>${list(s.referrers)}</div><div><h3>Top countries</h3>${list(s.countries)}</div></div>
+      <div class="f"><button class="btn sm" type="button" id="loadStats2">Refresh</button></div>`;
+    $("#loadStats2").onclick = loadStats;
+  } catch (e) { box.innerHTML = `<div class="f"><span class="hint">${esc(e.message)}</span></div><div class="f"><button class="btn sm" type="button" id="loadStats2">Try again</button></div>`; $("#loadStats2").onclick = loadStats; }
+}
+$("#loadStats").onclick = loadStats;
+
 /* ---- Share: a QR code for the site, drawn locally by admin/qrcode.js (no outside service) ---- */
 const SITE = location.protocol === "https:" ? location.origin : "https://emmanuel-yee.vercel.app";
 function qrSvg(text) {
