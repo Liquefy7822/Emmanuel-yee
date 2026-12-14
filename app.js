@@ -120,7 +120,8 @@ const APPS = [
 ].filter(a => a.has !== 0);
 const A = Object.fromEntries(APPS.map(a => [a.id, a]));
 const ACCENTS = [["Amber","#E8690C"],["Blue","#007AFF"],["Green","#28A745"],["Pink","#E0245E"],["Graphite","#6E6E73"]];
-const WALLS = [["glow","Glow"],["grid","Grid"],["plain","Plain"]];
+const WALLS = [["glow","Glow"],["paris","Paris"],["aurora","Aurora"],["grid","Grid"],["plain","Plain"],
+  ...(F.wallpapers || []).filter(w => /^https:\/\//.test(w.image || "")).map((w, i) => ["u" + i, w.name || `Wallpaper ${i + 1}`, w.image])];
 const S = {front:null, filter:"All", q:"", repo:null, pane:"look", note:null, photo:-1, album:null, page:"home"};
 const W = {};   // open windows: id -> {x, y, w, h, max, min}
 let POS = {};   // remembered window rectangles per visitor
@@ -509,7 +510,7 @@ function fly(el, id, out) {
 function openApp(id) {
   if (!A[id]) return;
   menu(false);
-  const hidden = !W[id] || W[id].min;
+  const hidden = !W[id] || W[id].min, fresh = !W[id];
   if (!W[id]) {
     const r = desk.getBoundingClientRect(), H = r.height - DOCK, [w0, h0] = A[id].size;
     const w = Math.min(w0, r.width - 32), h = Math.min(h0, H - 24), n = Object.keys(W).length % 6;
@@ -523,6 +524,7 @@ function openApp(id) {
   W[id].min = false;
   geo(id); focus(id);
   if (hidden) fly(win(id), id);
+  if (fresh) bounce(id);
 }
 function closeApp(id) {
   const el = win(id);
@@ -579,16 +581,21 @@ function setTheme(m) {
 mq.addEventListener("change", () => { if ((store.get("os-theme") || "system") === "system") setTheme("system"); });
 function menu(open) { $("#menu").hidden = !open; $("#logo").setAttribute("aria-expanded", open); if (open) $("#menu button").focus(); }
 let tt;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 1400); }
+function toast(msg, ms = 1400) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), ms); }
 
 /* ===== events ===== */
 document.addEventListener("click", async e => {
   const b = e.target.closest("button"), d = b ? {...b.dataset} : {}, id = b?.closest(".win")?.dataset.w;
   if (!e.target.closest("#menu,#logo")) menu(false);
   if (!e.target.closest("#spot,#spotBtn")) spot(false);
+  if (!e.target.closest("#pop,.mb")) closePop();
+  if (!e.target.closest("#cc,#ccBtn")) cc(false);
   if (e.target.closest(".term") && !String(getSelection())) focusTerm();
   if (!b) return;
-  if (b.id === "logo") menu($("#menu").hidden);
+  if (d.pop) { const it = POP[+d.pop]; closePop(); it?.run(); }
+  else if (d.mb) { const was = b.getAttribute("aria-expanded") === "true"; closePop(); if (!was) openMenu(b); }
+  else if (b.id === "ccBtn") cc($("#cc").hidden);
+  else if (b.id === "logo") menu($("#menu").hidden);
   else if (b.id === "themeQuick") setTheme(root.dataset.os === "dark" ? "light" : "dark");
   else if (d.launch || d.go) openApp(d.launch || d.go);
   else if (d.act === "close") closeApp(id);
@@ -609,11 +616,12 @@ document.addEventListener("click", async e => {
   else if (d.themeSet) setTheme(d.themeSet);
   else if (d.accent) { root.style.setProperty("--accent", d.accent); store.set("os-accent", d.accent); all(); }
   else if (d.scheme) { root.dataset.scheme = d.scheme; store.set("os-scheme", d.scheme); all(); }
-  else if (d.wall) { root.dataset.wall = d.wall; store.set("os-wall", d.wall); paint("prefs"); }
+  else if (d.wall) { setWall(d.wall); paint("prefs"); }
   else if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast("Copied"); } catch (err) { toast("Copy not allowed here"); } }
   else if (d.menu === "about" || d.menu === "prefs") { S.pane = d.menu === "about" ? "about" : "look"; menu(false); openApp("prefs"); paint("prefs"); }
   else if (d.menu === "desktop") { menu(false); Object.keys(W).forEach(minApp); }
   else if (d.menu === "closeall") { menu(false); Object.keys(W).forEach(closeApp); }
+  if (b.closest("#cc")) d.launch ? cc(false) : drawCC(); // keep the Control Centre's pressed states current
 });
 
 desk.addEventListener("pointerdown", e => {
@@ -627,10 +635,14 @@ desk.addEventListener("pointerdown", e => {
   const mv = ev => {
     const dx = ev.clientX - sx, dy = ev.clientY - sy;
     if (grip) { st.w = clamp(o.w + dx, 300, r.width - o.x); st.h = clamp(o.h + dy, 200, r.height - o.y); }
-    else { st.x = clamp(o.x + dx, 120 - o.w, r.width - 120); st.y = clamp(o.y + dy, 0, r.height - 44); } // keep a grabbable strip on screen
+    else { st.x = clamp(o.x + dx, 120 - o.w, r.width - 120); st.y = clamp(o.y + dy, 0, r.height - 44); zone = edge(ev); showZone(zone); } // keep a grabbable strip on screen
     geo(id);
   };
-  const up = () => { remember(id); el.classList.remove("drag"); h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+  let zone = "";
+  const up = () => {
+    showZone("");
+    if (zone === "T") { st.max = true; geo(id); } else if (zone) snap(id, zone === "R");
+    remember(id); el.classList.remove("drag"); h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
   h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
 });
 desk.addEventListener("dblclick", e => {
@@ -648,7 +660,15 @@ desk.addEventListener("keydown", e => {
 });
 document.addEventListener("keydown", e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); spot($("#spot").hidden); return; }
-  if (e.key === "Escape") { menu(false); spot(false); }
+  if (e.key === "Escape") { menu(false); spot(false); closePop(); cc(false); }
+  if (!$("#pop").hidden && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+    e.preventDefault(); const bs = [...$("#pop").querySelectorAll("button:not(:disabled)")], i = bs.indexOf(document.activeElement);
+    bs[(i + (e.key === "ArrowDown" ? 1 : bs.length - 1)) % bs.length]?.focus(); return;
+  }
+  // Ctrl/Cmd+W belongs to the browser (closes the tab), so window shortcuts use Alt/Option
+  if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyW" || e.code === "KeyM") && front() && !e.target.matches("input,textarea")) {
+    e.preventDefault(); e.code === "KeyW" ? closeApp(front()) : minApp(front()); return;
+  }
   if (S.front === "photos" && S.photo >= 0 && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.matches("input,textarea")) {
     const n = albumList().length; S.photo = (S.photo + (e.key === "ArrowRight" ? 1 : n - 1)) % n; paint("photos");
   }
@@ -692,6 +712,7 @@ desk.addEventListener("mouseover", e => {   // browser-style status bar showing 
   s.textContent = a ? a.getAttribute("href").replace(/^mailto:/, "") : ""; s.classList.toggle("on", !!a);
 });
 addEventListener("resize", () => {
+  layoutIcons();
   const r = desk.getBoundingClientRect();
   for (const id in W) { const st = W[id]; st.x = clamp(st.x, 120 - st.w, Math.max(0, r.width - 120)); st.y = clamp(st.y, 0, Math.max(0, r.height - 44)); geo(id); }
 });
@@ -703,10 +724,158 @@ if (PREVIEW) {
   addEventListener("storage", e => { if (e.key === "portfolio-preview") location.reload(); }); // live: pressing Preview again refreshes this tab
 }
 
+/* ===== desktop extras: menus, icons, dock, Control Centre, notifications, wallpapers ===== */
+const $$ = s => [...document.querySelectorAll(s)];
+const SRC = "https://github.com/Liquefy7822/Emmanuel-yee";
+const front = () => S.front && W[S.front] && !W[S.front].min ? S.front : null;
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+// One popup serves the right-click menus and the menu bar's File / View / Window / Help.
+let POP = [];
+function popMenu(items, x, y) {
+  POP = items.filter(Boolean);
+  const pop = $("#pop");
+  pop.innerHTML = POP.map((it, i) => it === "-" ? "<hr>" : `<button role="menuitem" data-pop="${i}"${it.off ? " disabled" : ""}><span>${esc(it.t)}</span>${it.k ? `<kbd>${esc(it.k)}</kbd>` : ""}</button>`).join("");
+  pop.hidden = false;
+  const r = pop.getBoundingClientRect();
+  Object.assign(pop.style, {left: Math.max(4, Math.min(x, innerWidth - r.width - 6)) + "px", top: Math.max(30, Math.min(y, innerHeight - r.height - 6)) + "px"});
+  pop.querySelector("button:not(:disabled)")?.focus({preventScroll: true});
+}
+function closePop() { $("#pop").hidden = true; $$(".mb[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+const zoomItem = id => ({t: W[id].max ? "Restore size" : "Zoom", run: () => { W[id].max = !W[id].max; geo(id); }});
+const winItems = id => [{t: "Minimise", k: "⌥M", run: () => minApp(id)}, zoomItem(id), {t: "Snap left", run: () => snap(id)}, {t: "Snap right", run: () => snap(id, true)}, "-", {t: "Close", k: "⌥W", run: () => closeApp(id)}];
+const openSettings = () => { S.pane = "look"; openApp("prefs"); paint("prefs"); };
+const MENUS = {
+  File: () => [{t: "Open…", k: "⌘K", run: () => spot(true)}, {t: "Close window", k: "⌥W", off: !front(), run: () => closeApp(front())}],
+  View: () => [{t: root.dataset.os === "dark" ? "Light mode" : "Dark mode", run: () => setTheme(root.dataset.os === "dark" ? "light" : "dark")}, {t: "Next wallpaper", run: nextWall},
+    ...(front() ? ["-", zoomItem(front()), {t: "Snap left", run: () => snap(front())}, {t: "Snap right", run: () => snap(front(), true)}] : [])],
+  Window: () => [...(front() ? [{t: "Minimise", k: "⌥M", run: () => minApp(front())}, zoomItem(front()), "-"] : []),
+    ...Object.keys(W).map(id => ({t: (id === front() ? "✓ " : "") + A[id].title, run: () => openApp(id)})),
+    ...(Object.keys(W).length ? ["-"] : []), {t: "Show desktop", run: () => Object.keys(W).forEach(minApp)}, {t: "Close all windows", off: !Object.keys(W).length, run: () => Object.keys(W).forEach(closeApp)}],
+  Help: () => [{t: "Search", k: "⌘K", run: () => spot(true)},
+    {t: "Keyboard shortcuts", run: () => toast("⌘/Ctrl K search · ⌥W close · ⌥M minimise · drag a window to a screen edge to snap it", 4500)},
+    "-", {t: "View source on GitHub", run: () => open(SRC, "_blank", "noopener")}, {t: "Contact " + DATA.name.split(" ")[0], run: () => openApp("contact")}]
+};
+function openMenu(b) { const r = b.getBoundingClientRect(); popMenu(MENUS[b.dataset.mb](), r.left, r.bottom + 4); b.setAttribute("aria-expanded", "true"); }
+// once a menu is open, hovering another menu title switches to it, like macOS
+$(".appmenus").addEventListener("mouseover", e => { const b = e.target.closest(".mb"); if (b && !$("#pop").hidden && $$(".mb[aria-expanded=true]").length && b.getAttribute("aria-expanded") !== "true") { closePop(); openMenu(b); } });
+document.addEventListener("contextmenu", e => {
+  if (innerWidth < 768) return;
+  const ic = e.target.closest(".ic, #dock [data-launch]"), bar = e.target.closest(".tbar");
+  let items;
+  if (ic) { const id = ic.dataset.launch; items = [{t: W[id] && !W[id].min ? "Show" : "Open", run: () => openApp(id)}, ...(W[id] ? ["-", {t: "Minimise", off: W[id].min, run: () => minApp(id)}, {t: "Close", run: () => closeApp(id)}] : [])]; }
+  else if (bar) items = winItems(bar.closest(".win").dataset.w);
+  else if (e.target === desk) items = [{t: "Open About Me", run: () => openApp("about")}, {t: "Next wallpaper", run: nextWall}, {t: "Clean up icons", run: () => { IPOS = {}; store.set("os-icons", "{}"); layoutIcons(); }},
+    {t: "System Settings…", run: openSettings}, "-", {t: "View source on GitHub", run: () => open(SRC, "_blank", "noopener")}];
+  else return; // inside windows keep the browser's own menu (copy, open link…)
+  e.preventDefault(); closePop(); popMenu(items, e.clientX, e.clientY);
+});
+
+// Desktop icons sit at free positions: drag to move (remembered per visitor), drag on empty desktop to select.
+let IPOS = {};
+try { IPOS = JSON.parse(store.get("os-icons") || "{}") || {}; } catch (e) {}
+function layoutIcons() {
+  const all = [...$("#icons").children];
+  if (innerWidth < 768) { all.forEach(ic => ic.style.left = ic.style.top = ""); return; }
+  const r = desk.getBoundingClientRect(), rows = Math.max(1, Math.floor((r.height - DOCK - 18) / 104));
+  all.forEach((ic, i) => {
+    const p = IPOS[ic.dataset.launch];
+    ic.style.left = clamp(p ? p.x : r.width - 108 - Math.floor(i / rows) * 96, 0, r.width - 90) + "px";
+    ic.style.top = clamp(p ? p.y : 18 + (i % rows) * 104, 0, r.height - 100) + "px";
+  });
+}
+let iconDragged = false;
+desk.addEventListener("pointerdown", e => {
+  if (e.button !== 0 || innerWidth < 768 || e.target.closest(".win,.wdg")) return;
+  const ic = e.target.closest(".ic"), r = desk.getBoundingClientRect(), sx = e.clientX, sy = e.clientY;
+  iconDragged = false;
+  let mv, up;
+  if (ic) {
+    if (!ic.classList.contains("sel")) { $$(".ic.sel").forEach(x => x.classList.remove("sel")); ic.classList.add("sel"); }
+    const group = $$(".ic.sel").map(x => ({x, l: x.offsetLeft, t: x.offsetTop}));
+    mv = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!iconDragged && Math.hypot(dx, dy) < 5) return; // a small wobble is still a click
+      iconDragged = true;
+      group.forEach(g => { g.x.style.left = clamp(g.l + dx, 0, r.width - 90) + "px"; g.x.style.top = clamp(g.t + dy, 0, r.height - 100) + "px"; });
+    };
+    up = () => { if (iconDragged) { group.forEach(g => IPOS[g.x.dataset.launch] = {x: g.x.offsetLeft, y: g.x.offsetTop}); store.set("os-icons", JSON.stringify(IPOS)); } };
+  } else if (e.target === desk) {
+    e.preventDefault(); // no text selection while drawing the box
+    $$(".ic.sel").forEach(x => x.classList.remove("sel"));
+    const box = desk.appendChild(Object.assign(document.createElement("div"), {className: "lasso"}));
+    mv = ev => {
+      const L = Math.min(sx, ev.clientX), T = Math.min(sy, ev.clientY), Wd = Math.abs(ev.clientX - sx), Ht = Math.abs(ev.clientY - sy);
+      Object.assign(box.style, {left: L - r.left + "px", top: T - r.top + "px", width: Wd + "px", height: Ht + "px"});
+      $$(".ic").forEach(x => { const b = x.getBoundingClientRect(); x.classList.toggle("sel", b.left < L + Wd && b.right > L && b.top < T + Ht && b.bottom > T); });
+    };
+    up = () => box.remove();
+  } else return;
+  const end = () => { up(); removeEventListener("pointermove", mv); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); };
+  addEventListener("pointermove", mv); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+});
+$("#icons").addEventListener("click", e => { if (iconDragged) { e.stopPropagation(); iconDragged = false; } }, true); // a drag isn't a click
+
+// Dock: icons grow near the pointer, and bounce when an app launches.
+$("#dock").addEventListener("pointermove", e => {
+  if (e.pointerType !== "mouse" || calm.matches || innerWidth < 768) return;
+  $$("#dock button").forEach(b => { const r = b.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); b.style.setProperty("--m", (1 + .45 * Math.max(0, 1 - d / 150)).toFixed(3)); });
+});
+$("#dock").addEventListener("pointerleave", () => $$("#dock button").forEach(b => b.style.removeProperty("--m")));
+function bounce(id) {
+  const g = $(`#dock [data-launch="${id}"] .g`);
+  if (!g || calm.matches || !g.animate) return;
+  g.animate([{transform: "none"}, {transform: "translateY(-18px)", easing: "ease-in"}, {transform: "none", easing: "ease-out"}, {transform: "translateY(-7px)", easing: "ease-in"}, {transform: "none"}], {duration: 560, easing: "ease-out"});
+}
+
+// Window snapping by dragging to a screen edge (top edge = fill the screen).
+let zoneEl = null;
+const edge = ev => innerWidth < 768 ? "" : ev.clientX <= 6 ? "L" : ev.clientX >= innerWidth - 7 ? "R" : ev.clientY <= 34 ? "T" : "";
+function showZone(z) {
+  if (!z) { zoneEl?.remove(); zoneEl = null; return; }
+  zoneEl ||= desk.appendChild(Object.assign(document.createElement("div"), {className: "snapzone"}));
+  const r = desk.getBoundingClientRect(), half = r.width / 2;
+  Object.assign(zoneEl.style, {left: (z === "R" ? half : 0) + 8 + "px", top: "8px", width: (z === "T" ? r.width : half) - 16 + "px", height: r.height - DOCK - 16 + "px"});
+}
+
+// Wallpapers
+function setWall(id) {
+  const w = WALLS.find(x => x[0] === id) || WALLS[0];
+  root.dataset.wall = w[0]; store.set("os-wall", w[0]);
+  desk.style.backgroundImage = w[2] ? `url("${w[2].replace(/["\\\s]/g, "")}")` : ""; // uploaded wallpapers come from /admin
+}
+function nextWall() { const i = WALLS.findIndex(w => w[0] === root.dataset.wall); setWall(WALLS[(i + 1) % WALLS.length][0]); paint("prefs"); if (!$("#cc").hidden) drawCC(); }
+
+// Control Centre (menu bar): theme, colours, wallpaper and what's on repeat.
+function cc(open) { const el = $("#cc"); if (el.hidden === !open) return; if (open) drawCC(); el.hidden = !open; $("#ccBtn").setAttribute("aria-expanded", open); }
+function drawCC() {
+  const m = store.get("os-theme") || "system", a = getComputedStyle(root).getPropertyValue("--accent").trim().toUpperCase(), top = MUSIC?.tracks?.[0];
+  $("#cc").innerHTML = `<div class="ccb"><span class="cct">Appearance</span><div class="seg">${["light", "dark", "system"].map(t => `<button data-theme-set="${t}" aria-pressed="${m === t}">${cap(t)}</button>`).join("")}</div></div>
+    <div class="ccb"><span class="cct">Colours</span><div class="seg">${[["nb", "Noir & Blanc"], ["classic", "Classic"]].map(([id, l]) => `<button data-scheme="${id}" aria-pressed="${root.dataset.scheme === id}">${esc(l)}</button>`).join("")}</div>
+      ${root.dataset.scheme === "nb" ? "" : `<div class="swatches">${ACCENTS.map(([n, c]) => `<button style="background:${c}" data-accent="${c}" aria-label="${n}" aria-pressed="${a === c}"></button>`).join("")}</div>`}</div>
+    <div class="ccb"><span class="cct">Wallpaper</span><div class="seg">${WALLS.map(([id, l]) => `<button data-wall="${esc(id)}" aria-pressed="${root.dataset.wall === id}">${esc(l)}</button>`).join("")}</div></div>
+    ${top ? `<button class="ccb ccm" data-launch="music">${cover(top.album.image)}<span><span class="cct">On repeat</span><b>${esc(top.name)}</b><small>${esc(top.artist)}</small></span></button>` : ""}`;
+}
+
+// Notification: the newest thing on the site, once per visitor until something newer appears.
+function notify() {
+  const e = timeline()[0]; if (!e) return;
+  const key = e.kind + ":" + e.title; if (store.get("os-seen") === key) return;
+  store.set("os-seen", key);
+  const go = e.note ? `data-note="${e.note.id}"` : e.photos?.length ? `data-album-open="${esc(e.title)}" data-idx="-1"` : e.proj ? `data-repo="${esc(e.proj.id)}"` : `data-launch="awards"`;
+  const app = A[e.note ? "notes" : e.photos?.length ? "photos" : e.proj ? "hub" : "awards"] || A.timeline;
+  const n = document.body.appendChild(Object.assign(document.createElement("div"), {className: "notif"}));
+  n.setAttribute("role", "status");
+  n.innerHTML = `<button class="nbody" ${go}>${tile(app)}<span><b>New ${e.kind === "Event" ? "event" : e.kind.toLowerCase()}</b><span>${esc(e.title)}</span>${e.when ? `<small>${esc(e.when.label)}</small>` : ""}</span></button><button class="nx" aria-label="Dismiss">×</button>`;
+  const hide = () => { n.classList.add("out"); setTimeout(() => n.remove(), 200); };
+  n.addEventListener("click", hide); setTimeout(hide, 8000);
+}
+
 /* ===== start ===== */
 $("#themeQuick").innerHTML = root.dataset.os === "dark" ? I.sun : I.moon;
 document.title = DATA.name + " — Portfolio";
 widgets(); setInterval(tick, 15000);
+setWall(root.dataset.wall); layoutIcons(); setTimeout(notify, 1200);
 const start = location.hash.slice(1);
 if (A[start]) openApp(start);
 else if (innerWidth >= 768) openApp("about");
