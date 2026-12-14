@@ -4,6 +4,7 @@
     { "source": "/admin/save", "destination": "/api/data" },
     { "source": "/admin/upload", "destination": "/api/upload" },
     { "source": "/admin/history", "destination": "/api/history" },
+    { "source": "/admin/stats", "destination": "/api/stats" },
     { "source": "/admin/spotify", "destination": "/api/spotify?action=login" },
     { "source": "/admin/spotify/callback", "destination": "/api/spotify?action=callback" }
   ],

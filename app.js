@@ -2,7 +2,10 @@
 /* ===== Content: saved from /admin, falls back to SEED ===== */
 const SEED = {"name": "Emmanuel Yee", "handle": "Liquefy7822", "role": "Accelerating Change", "school": "Singapore Polytechnic", "location": "Singapore", "bio": "A student interested in electronics and digital citizenship. This is where I keep my work in electronics, coding and leadership: project overviews, case studies and notes on how things got made.", "email": "emmanuelyeesp@gmail.com", "github": "https://github.com/Liquefy7822", "linkedin": "https://www.linkedin.com/in/emmanuelyee", "instagram": "https://www.instagram.com/emmanuelyeet", "tally": "https://tally.so/r/8Nd2zx", "resume": "", "links": [], "education": [{"school": "Singapore Polytechnic", "course": "DEEE", "years": "2026-2029"}, {"school": "School of Science and Technology, Singapore", "course": "", "years": "2021-2025"}], "skills": [], "projects": [{"show": true, "pin": false, "title": "NUT-EEE", "context": "NTU Innovation Challenge 2026", "year": "2026", "tags": "Design", "status": "", "summary": "A satirical sales website for a fictional robot that pushes barrels of fuel across Saturn's moon Titan, designed in Figma.", "detail": "The joke: Earth's oil won't last forever, so NUT-EEE goes to Titan, where lakes of hydrocarbons sit on the surface (as NASA's Cassini mission found), and pushes barrels of it to a \"space gas station\" depot. Pushing beats lifting in low gravity, so the robot has one job: pushing.\n\n## Pages\n- **Home:** hero, vision and mission, the bot, why invest\n- **Product:** specs and three models: NUT-EEE LITE, NUT-EEE 1, NUT-EEE MAX\n- **Vision:** timeline and how it works\n- **Sponsors:** parody founding backers and galactic partners\n- **Contact** and **Buy:** form, model picker, checkout and confirmation screens\n\n## Design\n- Space Black `#0A0B0F` with Depot Orange `#FF6A2B` as the accent\n- Barlow Condensed for headings, Inter for body text\n- 1440px desktop frames with shared Nav, Footer and Button components, linked as a clickable prototype\n\nClaude helped draft some of the copy and set up parts of the layout; design choices and final edits are my own.\n\n*This is a parody: the company, products and backers are fictional.*\n\n[Source on GitHub](https://github.com/Liquefy7822/ntu-innovation-challenge-2026)", "role": "Designer", "stack": "Figma", "link": "https://www.figma.com/proto/I8KZ3Z3i14JFxoPjNn95MQ/IONIX-2?node-id=0-1", "image": "https://raw.githubusercontent.com/Liquefy7822/ntu-innovation-challenge-2026/main/screenshots/all-pages.png"}, {"show": true, "title": "Mobile Legends drafting helper", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A tool that helps players draft their team in Mobile Legends.", "detail": "", "role": "", "stack": "", "link": "https://mobile-legends-drafting.percyjackson.workers.dev/"}, {"show": true, "title": "Motivational-OS", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "Counts the days left to the O-level exams and helps you stay motivated.", "detail": "", "role": "", "stack": "", "link": "https://motivational-olvl.percyjackson.workers.dev/"}, {"show": true, "title": "Data viewer", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A viewer for readings from a temperature and light sensor.", "detail": "", "role": "", "stack": "", "link": "https://sit-sst-st.netlify.app/"}, {"show": true, "title": "Microclimate of a school", "context": "Research, team of three", "year": "", "tags": "Research", "status": "", "summary": "An investigation of the microclimate at different locations within a school, using microcontrollers.", "detail": "", "role": "", "stack": "Microcontrollers", "link": "https://docs.google.com/document/d/e/2PACX-1vRRfZl9K7pVCKTUbmwZoKOzb8mTXKUChUCIboiVIZFSu8LLETlcKyvgoTEP4Elq-0yO8AmSwy3tq5fq/pub"}], "achievements": [{"date": "2023-11-15", "title": "Singapore Youth Science Fair 2023", "note": "Distinction Award"}, {"date": "2023-11-15", "title": "Youth Cyber Exploration Programme 2023", "note": "Ethical hacking and cybersecurity"}, {"date": "2023-10-20", "title": "OpportunityX Program 2023", "note": "Participant"}, {"date": "2023-08-20", "title": "Singapore Science and Engineering Fair 2023", "note": "Participant"}], "accent": "#E8690C"};
 const split = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+// ?preview=1 shows the unsaved content from /admin (kept in this browser), drafts included.
+const PREVIEW = new URLSearchParams(location.search).has("preview");
 async function load() {
+  if (PREVIEW) { try { const d = JSON.parse(localStorage.getItem("portfolio-preview")); if (d && typeof d.name === "string") return d; } catch (e) {} }
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
     const r = await fetch("/api/data", {cache: "no-store", signal: ac.signal});
@@ -20,9 +23,9 @@ const DATA = {
   links: [["GitHub", F.github], ["LinkedIn", F.linkedin], ["Instagram", F.instagram]].map(([label, url]) => ({label, url})).concat(F.links || []).filter(l => l.url),
   education: (F.education || []).filter(e => e.school),
   skills: (F.skills || []).map(g => ({group: g.group || "", items: split(g.items)})).filter(g => g.items.length),
-  projects: (F.projects || []).filter(p => p.show !== false && p.title).map((p, i) => ({...p, id: "p" + i, tags: split(p.tags), stack: split(p.stack)})),
+  projects: (F.projects || []).filter(p => (p.show !== false || PREVIEW) && p.title).map((p, i) => ({...p, id: "p" + i, draft: p.show === false, tags: split(p.tags), stack: split(p.stack)})),
   achievements: (F.achievements || []).filter(a => a.title).map(a => ({...a, date: String(a.date || "")})),
-  notes: (F.notes || []).filter(n => n.title || n.body).map((n, i) => ({...n, id: "n" + i, date: String(n.date || ""), event: String(n.event || "").trim()})).sort((a, b) => b.date.localeCompare(a.date)),
+  notes: (F.notes || []).filter(n => (n.title || n.body) && (!n.draft || PREVIEW)).map((n, i) => ({...n, id: "n" + i, date: String(n.date || ""), event: String(n.event || "").trim()})).sort((a, b) => b.date.localeCompare(a.date)),
   photos: (F.photos || []).filter(p => /^https:\/\//.test(p.image || ""))
 };
 const VERSION = "4.0";
@@ -67,16 +70,47 @@ const I = {
   sun: P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: P('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  time: P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   music: P('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
   snapL: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7a2 2 0 0 1 2-2h7v14H5a2 2 0 0 1-2-2z" fill="currentColor"/>'),
   snapR: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7z" fill="currentColor"/>')
 };
+/* ===== Timeline: events, projects and achievements in date order ===== */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Dates are typed freely in /admin: accepts YYYY, YYYY-MM, YYYY-MM-DD, DD/MM/YY and DD/MM/YYYY.
+function when(s) {
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/), y, mo, d;
+  if (m) [y, mo, d] = [+m[1], +m[2] || 0, +m[3] || 0];
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))) [y, mo, d] = [m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]];
+  else return null;
+  if (mo > 12 || d > 31) return null;
+  return {key: y * 10000 + mo * 100 + d, year: y, label: d && mo ? `${d} ${MON[mo - 1]} ${y}` : mo ? `${MON[mo - 1]} ${y}` : `${y}`};
+}
+function timeline() {
+  const events = new Map(), out = [], ev = k => events.get(k) || events.set(k, {kind: "Event", title: k, photos: []}).get(k);
+  for (const n of DATA.notes) {
+    const k = String(n.event || "").trim();
+    if (k) { const e = ev(k); e.note ||= n; e.when ||= when(n.date); }
+    else out.push({kind: "Reflection", title: n.title || "Untitled", note: n, when: when(n.date)});
+  }
+  for (const p of DATA.photos) {
+    const k = String(p.event || "").trim(), w = when(p.date); if (!k) continue;
+    const e = ev(k); e.photos.push(p); if (w && (!e.shot || w.key > e.shot.key)) e.shot = w;
+  }
+  events.forEach(e => out.push({...e, when: e.shot || e.when})); // an album's latest photo date wins, else its reflection's
+  for (const p of DATA.projects) { const w = when(p.year); if (w) out.push({kind: "Project", title: p.title, sub: p.summary, proj: p, when: w}); }
+  for (const a of DATA.achievements) out.push({kind: "Achievement", title: a.title, sub: a.note, when: when(a.date)});
+  return out.sort((a, b) => (b.when?.key ?? -1) - (a.when?.key ?? -1));
+}
+
 const APPS = [
   {id:"about", title:"About Me", icon:"user", c:"var(--accent)", size:[860,600]},
   {id:"hub", title:"My Hub", icon:"hub", c:"#2D333B", size:[1000,660]},
   {id:"awards", title:"Achievements", icon:"awards", c:"#D99A00", size:[620,540], has:DATA.achievements.length},
   {id:"skills", title:"Skills & Education", icon:"cap", c:"#2E9E68", size:[700,540], has:DATA.skills.length + DATA.education.length},
   {id:"notes", title:"Notebook", icon:"note", c:"#D9A400", size:[800,540], has:DATA.notes.length},
+  {id:"timeline", title:"Timeline", icon:"time", c:"#5E5CE6", size:[760,620], has:timeline().length},
   {id:"photos", title:"Photos", icon:"photo", c:"#D9487F", size:[820,580], has:DATA.photos.length},
   {id:"resume", title:"Résumé", icon:"file", c:"#E5533D", size:[760,660], has:/^https:\/\//.test(DATA.resume || "") ? 1 : 0},
   {id:"music", title:"Music", icon:"music", c:"#1DB954", size:[880,620], has:MUSIC?.tracks?.length ? 1 : 0},
@@ -175,7 +209,7 @@ function md(src) {
 const lang = p => { const l = p.stack[0] || p.tags[0]; return l ? `<span><i class="ldot" style="background:${hue(l)}"></i>${esc(l)}</span>` : ""; };
 const repoMatches = p => (S.filter === "All" || p.tags.includes(S.filter)) && (!S.q || [p.title, p.summary, ...p.tags, ...p.stack].join(" ").toLowerCase().includes(S.q.toLowerCase()));
 const repoList = () => DATA.projects.filter(repoMatches).map(p => `<div class="ritem">
-    <div><span><button class="rname" data-repo="${esc(p.id)}">${esc(p.title)}</button> <span class="pub">Public</span>${p.status ? ` <span class="pill">${esc(p.status)}</span>` : ""}</span>
+    <div><span><button class="rname" data-repo="${esc(p.id)}">${esc(p.title)}</button> <span class="pub">${p.draft ? "Draft" : "Public"}</span>${p.status ? ` <span class="pill">${esc(p.status)}</span>` : ""}</span>
     <p class="rsum">${esc(p.summary)}</p>
     ${p.tags.length ? `<div class="topics">${p.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>` : ""}
     <div class="rmeta">${lang(p)}${p.context ? `<span>${esc(p.context)}</span>` : ""}${p.year ? `<span>${esc(p.year)}</span>` : ""}</div></div>
@@ -214,7 +248,7 @@ const vHubHome = () => {
 };
 const vRepo = p => hubBar(`${owner()} / <b>${esc(slug(p.title))}</b>`) + `<div class="hubwrap">
     <button class="back" data-back>${I.back}All repositories</button>
-    <div class="rtitle">${I.repo}<h1>${owner()} / <b>${esc(slug(p.title))}</b></h1><span class="pub">Public</span><span class="sp"></span>${url(p.link) ? `<a class="btn pri" href="${url(p.link)}" target="_blank" rel="noopener">Open project ${I.ext}</a>` : ""}</div>
+    <div class="rtitle">${I.repo}<h1>${owner()} / <b>${esc(slug(p.title))}</b></h1><span class="pub">${p.draft ? "Draft" : "Public"}</span><span class="sp"></span>${url(p.link) ? `<a class="btn pri" href="${url(p.link)}" target="_blank" rel="noopener">Open project ${I.ext}</a>` : ""}</div>
     ${url(p.image) ? `<img class="shot-lg" src="${url(p.image)}" alt="Screenshot of ${esc(p.title)}">` : ""}
     <div class="rgrid">
       <div class="readme"><header class="mono">README.md</header><div class="md"><h3>${esc(p.title)}</h3>${p.detail ? md(p.detail) : `<p>${esc(p.summary)}</p>`}${p.role ? `<p><b>My role:</b> ${esc(p.role)}</p>` : ""}</div></div>
@@ -250,7 +284,7 @@ const noteSide = () => { const cur = (DATA.notes.find(n => n.id === S.note) || D
   return `<div class="lbl">Notebook</div>` + DATA.notes.map(n => `<button data-note="${n.id}" aria-current="${cur === n.id}"><span class="nt"><b>${esc(n.title || "Untitled")}</b><small>${esc([n.event, n.date].filter(Boolean).join(" · "))}</small></span></button>`).join(""); };
 const vNote = () => { const n = DATA.notes.find(x => x.id === S.note) || DATA.notes[0]; if (!n) return "";
   const pics = n.event ? DATA.photos.filter(p => albumOf(p) === n.event) : [];
-  return `<article class="note"><p class="v mono">${n.event ? `<span class="pill">${esc(n.event)}</span> ` : ""}${esc(n.date)}</p><h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div>
+  return `<article class="note"><p class="v mono">${n.draft ? `<span class="pill">Draft</span> ` : ""}${n.event ? `<span class="pill">${esc(n.event)}</span> ` : ""}${esc(n.date)}</p><h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div>
     ${pics.length ? `<h2>Photos from ${esc(n.event)}</h2><div class="pgrid">${pics.map((p, i) => `<button data-album-open="${esc(n.event)}" data-idx="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}</article>`; };
 // Photos are grouped into an album per event; with no events at all, it's one flat gallery.
 const albumOf = p => String(p.event || "").trim();
@@ -283,6 +317,23 @@ const vMusic = () => `<div class="vhead"><h1>Music</h1><p>What I've played most 
   <h2>Top songs</h2><ol class="tracks">${MUSIC.tracks.map((t, i) => `<li><a ${ext(t.url)}><span class="n mono">${i + 1}</span>${cover(t.album.image)}<span class="tt"><b>${esc(t.name)}</b><small>${esc([t.artist, t.album.name].filter(Boolean).join(" · "))}</small></span></a></li>`).join("")}</ol>
   ${MUSIC.albums.length ? `<h2>Top albums</h2><div class="mgrid">${MUSIC.albums.map(a => `<a class="mcard" ${ext(a.url)}>${cover(a.image)}<b>${esc(a.name)}</b><small>${esc(a.artist)}</small></a>`).join("")}</div>` : ""}
   <p class="v" style="margin-top:20px;font-size:12px">Data from Spotify.</p>`;
+
+const vTimeline = () => { let year;
+  return `<div class="vhead"><h1>Timeline</h1><p>Events, projects and achievements, newest first.</p></div><div class="tl">` + timeline().map(e => {
+    const y = e.when ? e.when.year : "Undated", head = y !== year ? `<h2 class="tly">${y}</h2>` : ""; year = y;
+    const n = e.photos?.length, sub = e.kind === "Event" && e.note && e.note.title !== e.title ? e.note.title : e.sub;
+    const acts = [e.note && `<button class="btn small" data-note="${e.note.id}">Read reflection</button>`,
+      n && `<button class="btn small" data-album-open="${esc(e.title)}" data-idx="-1">See ${n} photo${n === 1 ? "" : "s"}</button>`,
+      e.proj && `<button class="btn small" data-repo="${esc(e.proj.id)}">Open project</button>`].filter(Boolean).join("");
+    return head + `<div class="tli"><span class="dot"></span><div class="tlb">${n ? `<img class="tlimg" src="${url(e.photos[0].image)}" alt="" loading="lazy">` : ""}<div>
+      <p class="v mono">${esc(e.when?.label || "")} <span class="pill">${e.kind}</span></p><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${acts ? `<div class="btns">${acts}</div>` : ""}</div></div></div>`;
+  }).join("") + `</div>`; };
+
+// "Currently working on": one line each in /admin, "Title — note"; a title matching a project opens it.
+const nowItems = () => String(DATA.now || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 5).map(l => {
+  const [t, ...rest] = l.split(/\s+[—–-]\s+/);
+  return {t, note: rest.join(" — "), p: DATA.projects.find(p => p.title.toLowerCase() === t.toLowerCase())};
+});
 
 const vHub = () => { const p = S.repo && DATA.projects.find(x => x.id === S.repo); return p ? vRepo(p) : vHubHome(); };
 
@@ -362,7 +413,7 @@ const body = id => id === "hub" ? `<div class="main flush">${vHub()}</div>`
   : id === "resume" ? vResume()
   : id === "prefs" ? splitView(prefSide(), S.pane === "about" ? vInfo() : vLook())
   : id === "terminal" ? vTerm()
-  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos, music:vMusic})[id]()}</div>`;
+  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos, music:vMusic, timeline:vTimeline})[id]()}</div>`;
 
 /* ===== terminal ===== */
 function exec(cmd) {
@@ -505,7 +556,10 @@ function widgets() {
       <small>${esc([DATA.role, DATA.location].filter(Boolean).join(" · "))}</small>
       <div class="btns"><button class="btn small pri" data-launch="about">About me</button><button class="btn small" data-launch="contact">Contact</button></div>
     </div>
-    <div class="wdg clockw"><div class="t" id="wTime"></div><div class="d" id="wDate"></div></div>`;
+    <div class="wdg clockw"><div class="t" id="wTime"></div><div class="d" id="wDate"></div></div>
+    ${nowItems().length ? `<div class="wdg noww"><span class="wt">Currently working on</span>${nowItems().map(n => {
+      const inner = `<b>${esc(n.t)}</b>${n.note ? `<small>${esc(n.note)}</small>` : ""}`;
+      return n.p ? `<button class="nw" data-repo="${esc(n.p.id)}">${inner}</button>` : `<div class="nw">${inner}</div>`; }).join("")}</div>` : ""}`;
   tick();
 }
 $("#icons").innerHTML = APPS.map(a => `<button class="ic" data-launch="${a.id}">${tile(a)}<span class="lb">${esc(a.title)}</span></button>`).join("");
@@ -545,7 +599,7 @@ document.addEventListener("click", async e => {
   else if (d.filter) { S.filter = d.filter; paint("hub"); }
   else if (d.act === "reload") paint("contact");
   else if (d.page) { S.page = d.page; paint("contact"); }
-  else if (d.note) { S.note = d.note; paint("notes"); }
+  else if (d.note) { S.note = d.note; openApp("notes"); paint("notes"); }
   else if ("albumOpen" in d) { S.album = d.albumOpen; S.photo = +d.idx; openApp("photos"); paint("photos"); }
   else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
   else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
@@ -642,6 +696,12 @@ addEventListener("resize", () => {
   for (const id in W) { const st = W[id]; st.x = clamp(st.x, 120 - st.w, Math.max(0, r.width - 120)); st.y = clamp(st.y, 0, Math.max(0, r.height - 44)); geo(id); }
 });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (A[h]) openApp(h); });
+
+/* ===== preview mode ===== */
+if (PREVIEW) {
+  $(".menubar .sp").insertAdjacentHTML("beforebegin", `<span class="pvw">Preview · not published</span>`);
+  addEventListener("storage", e => { if (e.key === "portfolio-preview") location.reload(); }); // live: pressing Preview again refreshes this tab
+}
 
 /* ===== start ===== */
 $("#themeQuick").innerHTML = root.dataset.os === "dark" ? I.sun : I.moon;

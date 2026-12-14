@@ -66,19 +66,26 @@ textarea{min-height:76px;resize:vertical}
 .todo li button{background:none;border:0;cursor:pointer;padding:8px 2px;text-align:left}
 .todo li .go{flex:1}.todo li .go::before{content:"○";color:var(--accent);margin-right:10px}
 .todo li .x{color:var(--ink2);font-size:18px;width:32px}
+.grip{cursor:grab;color:var(--ink2);margin-right:8px;font-size:15px;user-select:none;touch-action:none}.item.dragging{opacity:.45}.over{outline:2px dashed var(--accent);outline-offset:3px;border-radius:8px}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",monospace;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}
+.nums{display:flex;gap:28px;flex-wrap:wrap;padding:10px 0}.nums div{display:grid}.nums b{font-size:26px;line-height:1.1}.nums span{font-size:12px;color:var(--ink2)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:110px;padding:8px 0;border-top:1px solid var(--line)}.bars i{flex:1;min-width:3px;background:var(--accent);border-radius:3px 3px 0 0;opacity:.85}.bars i:hover{opacity:1}
+.tops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 24px;padding:8px 0;border-top:1px solid var(--line)}.tops h3{font-size:12.5px;margin:4px 0;color:var(--ink2)}.tops p{display:flex;justify-content:space-between;margin:3px 0;font-size:13px;gap:8px}.tops p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qrwrap{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}.qrcard{width:220px;background:#fff;color:#111;border:2px solid #7ED957;border-radius:14px;padding:14px 14px 10px;display:grid;justify-items:center;gap:6px}
+.qrcard b{font-size:14px}.qrcard #qr svg{width:184px;height:184px;display:block}.qrcard .mono{font:11px "JetBrains Mono",monospace;color:#444;overflow-wrap:anywhere;text-align:center}
+@media print{body{background:#fff;padding:0}body *{visibility:hidden}#qrcard,#qrcard *{visibility:visible}#qrcard{position:fixed;left:50%;top:15%;transform:translateX(-50%);width:9cm}#qrcard #qr svg{width:7.5cm;height:7.5cm}}
 @media (max-width:720px){body{padding:0 0 40px}.win{border-radius:0;border-inline:0}.wbody{grid-template-columns:minmax(0,1fr)}nav{display:none}.f{grid-template-columns:minmax(0,1fr)}.f label{padding-top:0}.tbar .lights{visibility:hidden}}
 </style>
 <div class="win">
   <div class="tbar"><div class="lights"><i style="background:#FF5F56"></i><i style="background:#FFBD2E"></i><i style="background:#27C93F"></i></div><span>Portfolio editor</span><span></span></div>
   <div class="wbody">
-    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-music">Music</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
+    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-music">Music</a><a href="#s-stats">Visitors</a><a href="#s-share">Share</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
     <main>
       <h1>Edit your portfolio</h1>
       <p class="sub">Change anything below, then press Save &amp; publish. Changes go live as soon as you save. Blank fields stay hidden on the site.</p>
       <div class="bar"><span class="status" id="status" role="status" aria-live="polite">Loading…</span>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn" href="/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">View site</a><button class="btn pri" id="save" type="button">Save &amp; publish</button></span></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><a class="btn" href="/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">View site</a><button class="btn" id="preview" type="button" title="See your unsaved changes on the site (only you see them)">Preview</button><button class="btn pri" id="save" type="button">Save &amp; publish</button></span></div>
       <section class="todo" id="todo" hidden aria-labelledby="todoH"><h2 id="todoH">To do <span class="n" id="todoN"></span></h2><p class="hint">Things still missing from your site. Each item disappears once it's filled in, or press × to skip it.</p><ul id="todoList"></ul></section>
       <form id="form" autocomplete="off">
         <h2 id="s-you">You</h2>
@@ -93,17 +100,22 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
         <div id="l-education"></div><button class="btn sm" type="button" data-add="education">Add school</button>
         <h2 id="s-skills">Skills</h2><p class="hint">One group per box, items separated by commas. Example: Embedded → Arduino, ESP32, C++</p>
         <div id="l-skills"></div><button class="btn sm" type="button" data-add="skills">Add skill group</button>
-        <h2 id="s-proj">Projects</h2><p class="hint">Untick "Show" to hide one without deleting it. Tick "Pin" to feature it at the top of My Hub (up to 6). Tags become the filter buttons on the site (e.g. Software, Hardware, Research). Links must start with https://</p>
+        <h2 id="s-proj">Projects</h2><p class="hint">Untick "Show" to hide one without deleting it (a draft: it still appears in Preview). Tick "Pin" to feature it at the top of My Hub (up to 6). Tags become the filter buttons on the site (e.g. Software, Hardware, Research). Links must start with https://</p>
         <div id="l-projects"></div><button class="btn sm" type="button" data-add="projects">Add project</button>
         <h2 id="s-ach">Achievements</h2><p class="hint">Date as YYYY or YYYY-MM-DD.</p>
         <div id="l-achievements"></div><button class="btn sm" type="button" data-add="achievements">Add achievement</button>
-        <h2 id="s-notes">Notebook</h2><p class="hint">Reflections on events, newest first. Same formatting as READMEs. Give a reflection the same event label as a photo album and those photos show under it.</p>
+        <h2 id="s-notes">Notebook</h2><p class="hint">Reflections on events, newest first. Same formatting as READMEs. Give a reflection the same event label as a photo album and those photos show under it. Tick <b>Draft</b> to keep one off the site until it's ready.</p>
         <div id="l-notes"></div><button class="btn sm" type="button" data-add="notes">Add reflection</button>
-        <h2 id="s-photos">Photos</h2><p class="hint">Photos with the same event name form one album in the Photos app. Images are resized before upload.</p>
+        <h2 id="s-photos">Photos</h2><p class="hint">Photos with the same event name form one album in the Photos app. You can also drag photos from your computer onto this section, or onto any image box. Drag ⠿ to reorder anything. Images are resized before upload.</p>
         <div class="group"><div class="f"><label for="bulkEvent">Upload many</label><div class="upl"><input type="text" id="bulkEvent" list="events" placeholder="Event / album name"><label class="btn sm" style="display:inline-flex;align-items:center">Choose photos…<input type="file" id="bulkFiles" multiple accept="image/png,image/jpeg,image/webp,image/gif" hidden></label></div></div></div><div style="height:10px"></div>
         <div id="l-photos"></div><button class="btn sm" type="button" data-add="photos">Add photo</button>
         <h2 id="s-music">Music</h2><p class="hint">Shows your top artists, songs and albums from Spotify in a Music app. Connect once; it stays connected. The list refreshes about once an hour.</p>
         <div class="group"><div class="f"><label>Spotify</label><span><a class="btn" href="/admin/spotify" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Connect Spotify</a> <span class="hint" id="spStatus"></span></span></div></div>
+        <h2 id="s-stats">Visitors</h2><p class="hint">From Vercel Web Analytics. Your own visits to /admin aren't counted.</p>
+        <div class="group" id="stats"><div class="f"><button class="btn sm" type="button" id="loadStats">Show stats</button></div></div>
+        <h2 id="s-share">Share</h2><p class="hint">A QR code that opens your portfolio, to print or show at events. It's made right here in your browser.</p>
+        <div class="group"><div class="f"><label>QR code</label><div class="qrwrap"><div class="qrcard" id="qrcard"><b id="qrName"></b><div id="qr"></div><span class="mono" id="qrUrl"></span></div>
+          <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="qrPng">Download PNG</button><button class="btn sm" type="button" id="qrSvg">Download SVG</button><button class="btn sm" type="button" id="qrPrint">Print</button></div></div></div></div>
         <h2 id="s-look">Look</h2>
         <div class="group"><div class="f"><label for="accent">Accent colour</label><div class="sw" id="sw"></div></div></div>
 </form>
@@ -114,6 +126,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
 </div>
 
 <datalist id="events"></datalist>
+<script src="/admin/qrcode.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
