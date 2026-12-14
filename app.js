@@ -444,9 +444,21 @@ function focus(id) {
   chrome();
   if (id === "terminal") focusTerm();
 }
+// macOS-style: windows fly out of their dock icon and back into it (skipped with reduced motion).
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+function fly(el, id, out) {
+  const icon = document.querySelector(`#dock [data-launch="${id}"]`);
+  if (calm.matches || !icon || !el.animate) return null;
+  el.getAnimations().forEach(a => a.cancel());
+  const w = el.getBoundingClientRect(), i = icon.getBoundingClientRect();
+  const dock = `translate(${i.x + i.width / 2 - (w.x + w.width / 2)}px, ${i.y + i.height / 2 - (w.y + w.height / 2)}px) scale(${Math.max(i.width / w.width, .04)})`;
+  const k = [{transform: dock, opacity: .2}, {transform: "none", opacity: 1}];
+  return el.animate(out ? k.reverse() : k, {duration: out ? 220 : 260, easing: out ? "cubic-bezier(.35,0,.65,1)" : "cubic-bezier(.15,.85,.25,1)", fill: out ? "forwards" : "none"});
+}
 function openApp(id) {
   if (!A[id]) return;
   menu(false);
+  const hidden = !W[id] || W[id].min;
   if (!W[id]) {
     const r = desk.getBoundingClientRect(), H = r.height - DOCK, [w0, h0] = A[id].size;
     const w = Math.min(w0, r.width - 32), h = Math.min(h0, H - 24), n = Object.keys(W).length % 6;
@@ -459,16 +471,23 @@ function openApp(id) {
   }
   W[id].min = false;
   geo(id); focus(id);
+  if (hidden) fly(win(id), id);
 }
 function closeApp(id) {
   const el = win(id);
-  if (el) { el.id = ""; el.classList.add("closing"); setTimeout(() => el.remove(), 150); } // id freed now so the app can reopen mid-animation
+  if (el) { // id freed now so the app can reopen mid-animation
+    const a = fly(el, id, true); el.id = ""; el.classList.add("closing");
+    a ? a.finished.then(() => el.remove(), () => el.remove()) : el.remove();
+  }
   delete W[id];
   if (S.front === id) S.front = visible()[0] || null;
   chrome();
 }
 function minApp(id) {
-  W[id].min = true; geo(id);
+  W[id].min = true;
+  const el = win(id), a = fly(el, id, true);
+  // hide once it has reached the dock; skip if the window was restored meanwhile
+  a ? a.finished.then(() => { if (W[id]?.min) { geo(id); a.cancel(); } }, () => {}) : geo(id);
   if (S.front === id) S.front = visible()[0] || null;
   chrome();
 }
