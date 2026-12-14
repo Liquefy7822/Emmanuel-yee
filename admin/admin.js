@@ -60,7 +60,7 @@ function collect() {
 /* ---- loading & saving ---- */
 let dirty = false, busy = false;
 const status = (t, ok) => { $("#status").innerHTML = ok ? `<b>●</b> ${esc(t)}` : esc(t); };
-function fill(d) { fillSingles(d); fillLists(d); accent = d.accent || accent; swatches(); refreshTodo(); }
+function fill(d) { fillSingles(d); fillLists(d); renderQR(); accent = d.accent || accent; swatches(); refreshTodo(); }
 
 /* ---- uploads (images are shrunk in the browser first) ---- */
 async function shrink(file, max = 1600) {
@@ -194,6 +194,33 @@ async function bulkUpload(input) {
   input.value = ""; refreshTodo();
   status(`Added ${files.length} photo${files.length === 1 ? "" : "s"}${event ? " to " + event : ""}. Press Save & publish to put them live.`);
 }
+
+/* ---- Share: a QR code for the site, drawn locally by admin/qrcode.js (no outside service) ---- */
+const SITE = location.protocol === "https:" ? location.origin : "https://emmanuel-yee.vercel.app";
+function qrSvg(text) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4, s = n + 2 * m; let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${s} ${s}" shape-rendering="crispEdges"><rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const saveAs = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+function renderQR() {
+  $("#qr").innerHTML = qrSvg(SITE);
+  $("#qrUrl").textContent = SITE.replace(/^https:\/\//, "");
+  $("#qrName").textContent = ($("#f-name")?.value || "").trim();
+}
+$("#qrSvg").onclick = () => saveAs(new Blob([qrSvg(SITE)], {type: "image/svg+xml"}), "emmanuel-yee-qr.svg");
+$("#qrPng").onclick = () => {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = c.height = 1024;
+    const x = c.getContext("2d"); x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, 1024, 1024);
+    c.toBlob(b => saveAs(b, "emmanuel-yee-qr.png"), "image/png");
+  };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qrSvg(SITE));
+};
+$("#qrPrint").onclick = () => print();
+form.addEventListener("input", e => { if (e.target.id === "f-name") renderQR(); });
 
 /* ---- version history ---- */
 $("#loadHist").onclick = async () => {

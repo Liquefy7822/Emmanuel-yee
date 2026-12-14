@@ -69,12 +69,15 @@ textarea{min-height:76px;resize:vertical}
 .grip{cursor:grab;color:var(--ink2);margin-right:8px;font-size:15px;user-select:none;touch-action:none}.item.dragging{opacity:.45}.over{outline:2px dashed var(--accent);outline-offset:3px;border-radius:8px}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",monospace;background:var(--fill);border:1px solid var(--line);border-radius:8px;padding:10px;max-height:260px;overflow:auto}
+.qrwrap{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}.qrcard{width:220px;background:#fff;color:#111;border:2px solid #7ED957;border-radius:14px;padding:14px 14px 10px;display:grid;justify-items:center;gap:6px}
+.qrcard b{font-size:14px}.qrcard #qr svg{width:184px;height:184px;display:block}.qrcard .mono{font:11px "JetBrains Mono",monospace;color:#444;overflow-wrap:anywhere;text-align:center}
+@media print{body{background:#fff;padding:0}body *{visibility:hidden}#qrcard,#qrcard *{visibility:visible}#qrcard{position:fixed;left:50%;top:15%;transform:translateX(-50%);width:9cm}#qrcard #qr svg{width:7.5cm;height:7.5cm}}
 @media (max-width:720px){body{padding:0 0 40px}.win{border-radius:0;border-inline:0}.wbody{grid-template-columns:minmax(0,1fr)}nav{display:none}.f{grid-template-columns:minmax(0,1fr)}.f label{padding-top:0}.tbar .lights{visibility:hidden}}
 </style>
 <div class="win">
   <div class="tbar"><div class="lights"><i style="background:#FF5F56"></i><i style="background:#FFBD2E"></i><i style="background:#27C93F"></i></div><span>Portfolio editor</span><span></span></div>
   <div class="wbody">
-    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-music">Music</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
+    <nav aria-label="Form sections"><a href="/" target="_blank" rel="noopener">View live site ↗</a><a href="#s-you">You</a><a href="#s-contact">Contact</a><a href="#s-hub">My Hub</a><a href="#s-edu">Education</a><a href="#s-skills">Skills</a><a href="#s-proj">Projects</a><a href="#s-ach">Achievements</a><a href="#s-notes">Notebook</a><a href="#s-photos">Photos</a><a href="#s-music">Music</a><a href="#s-share">Share</a><a href="#s-look">Look</a><a href="#s-hist">History</a></nav>
     <main>
       <h1>Edit your portfolio</h1>
       <p class="sub">Change anything below, then press Save &amp; publish. Changes go live as soon as you save. Blank fields stay hidden on the site.</p>
@@ -105,6 +108,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
         <div id="l-photos"></div><button class="btn sm" type="button" data-add="photos">Add photo</button>
         <h2 id="s-music">Music</h2><p class="hint">Shows your top artists, songs and albums from Spotify in a Music app. Connect once; it stays connected. The list refreshes about once an hour.</p>
         <div class="group"><div class="f"><label>Spotify</label><span><a class="btn" href="/admin/spotify" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit">Connect Spotify</a> <span class="hint" id="spStatus"></span></span></div></div>
+        <h2 id="s-share">Share</h2><p class="hint">A QR code that opens your portfolio, to print or show at events. It's made right here in your browser.</p>
+        <div class="group"><div class="f"><label>QR code</label><div class="qrwrap"><div class="qrcard" id="qrcard"><b id="qrName"></b><div id="qr"></div><span class="mono" id="qrUrl"></span></div>
+          <div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" type="button" id="qrPng">Download PNG</button><button class="btn sm" type="button" id="qrSvg">Download SVG</button><button class="btn sm" type="button" id="qrPrint">Print</button></div></div></div></div>
         <h2 id="s-look">Look</h2>
         <div class="group"><div class="f"><label for="accent">Accent colour</label><div class="sw" id="sw"></div></div></div>
 </form>
@@ -115,6 +121,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.5 "JetBrains Mono",m
 </div>
 
 <datalist id="events"></datalist>
+<script src="/admin/qrcode.js"></script>
 <script src="/admin/admin.js"></script>
 </body>
 </html>
