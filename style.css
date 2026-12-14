@@ -45,8 +45,11 @@ h1,h2,h3,p{margin:0}
 .ic .lb{font-size:12px;font-weight:500;line-height:1.25;text-align:center;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--win) 70%,transparent)}
 .ic:focus-visible{outline:0}.ic:focus-visible .lb{background:var(--accent);color:var(--on)}
 .ic .g svg{stroke-width:1.8}
-.win{position:absolute;display:flex;flex-direction:column;background:var(--win);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow),var(--hi);border-radius:12px;overflow:hidden;animation:pop 160ms ease-out;transition:opacity var(--t),transform var(--t)}
+.win{position:absolute;display:flex;flex-direction:column;background:var(--win);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow),var(--hi);border-radius:12px;overflow:hidden;animation:winIn 160ms cubic-bezier(.2,.8,.2,1);transition:opacity var(--t),transform var(--t)}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
+@keyframes winIn{from{opacity:0;transform:scale(.92) translateY(12px)}}
+@keyframes winOut{to{opacity:0;transform:scale(.94) translateY(8px)}}
+.win.closing{animation:winOut 140ms ease-in forwards;pointer-events:none}
 .win:not(.front){box-shadow:0 10px 30px rgba(0,0,0,.12),var(--hi)}
 .win:not(.front) .lights button{background:var(--line)}
 .win.min{opacity:0;transform:scale(.9) translateY(60px);pointer-events:none;visibility:hidden;transition:opacity var(--t),transform var(--t),visibility 0s 140ms}

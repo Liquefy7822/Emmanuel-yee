@@ -461,7 +461,9 @@ function openApp(id) {
   geo(id); focus(id);
 }
 function closeApp(id) {
-  win(id)?.remove(); delete W[id];
+  const el = win(id);
+  if (el) { el.id = ""; el.classList.add("closing"); setTimeout(() => el.remove(), 150); } // id freed now so the app can reopen mid-animation
+  delete W[id];
   if (S.front === id) S.front = visible()[0] || null;
   chrome();
 }
