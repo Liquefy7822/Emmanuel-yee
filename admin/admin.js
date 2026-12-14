@@ -1,6 +1,6 @@
 {
 const SINGLE = {
-  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["photo","Profile photo","","img"]],
+  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["now","Currently working on (one per line, optional: Title — short note). Shown as a desktop widget.","","area"],["photo","Profile photo","","img"]],
   contact: [["email","Email",""],["github","GitHub URL",""],["linkedin","LinkedIn URL",""],["instagram","Instagram URL",""],["tally","Contact form (Tally link, e.g. https://tally.so/r/…)",""],["resume","Résumé (upload a PDF or paste a link)","","pdf"]],
   hub: [["hubReadme","README","","area"]]
 };

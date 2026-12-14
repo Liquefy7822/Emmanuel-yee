@@ -70,16 +70,47 @@ const I = {
   sun: P('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   moon: P('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
   ext: P('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+  time: P('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   music: P('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>'),
   snapL: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7a2 2 0 0 1 2-2h7v14H5a2 2 0 0 1-2-2z" fill="currentColor"/>'),
   snapR: P('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7z" fill="currentColor"/>')
 };
+/* ===== Timeline: events, projects and achievements in date order ===== */
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Dates are typed freely in /admin: accepts YYYY, YYYY-MM, YYYY-MM-DD, DD/MM/YY and DD/MM/YYYY.
+function when(s) {
+  s = String(s || "").trim();
+  let m = s.match(/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/), y, mo, d;
+  if (m) [y, mo, d] = [+m[1], +m[2] || 0, +m[3] || 0];
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/))) [y, mo, d] = [m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]];
+  else return null;
+  if (mo > 12 || d > 31) return null;
+  return {key: y * 10000 + mo * 100 + d, year: y, label: d && mo ? `${d} ${MON[mo - 1]} ${y}` : mo ? `${MON[mo - 1]} ${y}` : `${y}`};
+}
+function timeline() {
+  const events = new Map(), out = [], ev = k => events.get(k) || events.set(k, {kind: "Event", title: k, photos: []}).get(k);
+  for (const n of DATA.notes) {
+    const k = String(n.event || "").trim();
+    if (k) { const e = ev(k); e.note ||= n; e.when ||= when(n.date); }
+    else out.push({kind: "Reflection", title: n.title || "Untitled", note: n, when: when(n.date)});
+  }
+  for (const p of DATA.photos) {
+    const k = String(p.event || "").trim(), w = when(p.date); if (!k) continue;
+    const e = ev(k); e.photos.push(p); if (w && (!e.shot || w.key > e.shot.key)) e.shot = w;
+  }
+  events.forEach(e => out.push({...e, when: e.shot || e.when})); // an album's latest photo date wins, else its reflection's
+  for (const p of DATA.projects) { const w = when(p.year); if (w) out.push({kind: "Project", title: p.title, sub: p.summary, proj: p, when: w}); }
+  for (const a of DATA.achievements) out.push({kind: "Achievement", title: a.title, sub: a.note, when: when(a.date)});
+  return out.sort((a, b) => (b.when?.key ?? -1) - (a.when?.key ?? -1));
+}
+
 const APPS = [
   {id:"about", title:"About Me", icon:"user", c:"var(--accent)", size:[860,600]},
   {id:"hub", title:"My Hub", icon:"hub", c:"#2D333B", size:[1000,660]},
   {id:"awards", title:"Achievements", icon:"awards", c:"#D99A00", size:[620,540], has:DATA.achievements.length},
   {id:"skills", title:"Skills & Education", icon:"cap", c:"#2E9E68", size:[700,540], has:DATA.skills.length + DATA.education.length},
   {id:"notes", title:"Notebook", icon:"note", c:"#D9A400", size:[800,540], has:DATA.notes.length},
+  {id:"timeline", title:"Timeline", icon:"time", c:"#5E5CE6", size:[760,620], has:timeline().length},
   {id:"photos", title:"Photos", icon:"photo", c:"#D9487F", size:[820,580], has:DATA.photos.length},
   {id:"resume", title:"Résumé", icon:"file", c:"#E5533D", size:[760,660], has:/^https:\/\//.test(DATA.resume || "") ? 1 : 0},
   {id:"music", title:"Music", icon:"music", c:"#1DB954", size:[880,620], has:MUSIC?.tracks?.length ? 1 : 0},
@@ -287,6 +318,23 @@ const vMusic = () => `<div class="vhead"><h1>Music</h1><p>What I've played most 
   ${MUSIC.albums.length ? `<h2>Top albums</h2><div class="mgrid">${MUSIC.albums.map(a => `<a class="mcard" ${ext(a.url)}>${cover(a.image)}<b>${esc(a.name)}</b><small>${esc(a.artist)}</small></a>`).join("")}</div>` : ""}
   <p class="v" style="margin-top:20px;font-size:12px">Data from Spotify.</p>`;
 
+const vTimeline = () => { let year;
+  return `<div class="vhead"><h1>Timeline</h1><p>Events, projects and achievements, newest first.</p></div><div class="tl">` + timeline().map(e => {
+    const y = e.when ? e.when.year : "Undated", head = y !== year ? `<h2 class="tly">${y}</h2>` : ""; year = y;
+    const n = e.photos?.length, sub = e.kind === "Event" && e.note && e.note.title !== e.title ? e.note.title : e.sub;
+    const acts = [e.note && `<button class="btn small" data-note="${e.note.id}">Read reflection</button>`,
+      n && `<button class="btn small" data-album-open="${esc(e.title)}" data-idx="-1">See ${n} photo${n === 1 ? "" : "s"}</button>`,
+      e.proj && `<button class="btn small" data-repo="${esc(e.proj.id)}">Open project</button>`].filter(Boolean).join("");
+    return head + `<div class="tli"><span class="dot"></span><div class="tlb">${n ? `<img class="tlimg" src="${url(e.photos[0].image)}" alt="" loading="lazy">` : ""}<div>
+      <p class="v mono">${esc(e.when?.label || "")} <span class="pill">${e.kind}</span></p><b>${esc(e.title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}${acts ? `<div class="btns">${acts}</div>` : ""}</div></div></div>`;
+  }).join("") + `</div>`; };
+
+// "Currently working on": one line each in /admin, "Title — note"; a title matching a project opens it.
+const nowItems = () => String(DATA.now || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean).slice(0, 5).map(l => {
+  const [t, ...rest] = l.split(/\s+[—–-]\s+/);
+  return {t, note: rest.join(" — "), p: DATA.projects.find(p => p.title.toLowerCase() === t.toLowerCase())};
+});
+
 const vHub = () => { const p = S.repo && DATA.projects.find(x => x.id === S.repo); return p ? vRepo(p) : vHubHome(); };
 
 const vAwards = () => {
@@ -365,7 +413,7 @@ const body = id => id === "hub" ? `<div class="main flush">${vHub()}</div>`
   : id === "resume" ? vResume()
   : id === "prefs" ? splitView(prefSide(), S.pane === "about" ? vInfo() : vLook())
   : id === "terminal" ? vTerm()
-  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos, music:vMusic})[id]()}</div>`;
+  : `<div class="main">${({about:vAbout, awards:vAwards, skills:vSkills, photos:vPhotos, music:vMusic, timeline:vTimeline})[id]()}</div>`;
 
 /* ===== terminal ===== */
 function exec(cmd) {
@@ -508,7 +556,10 @@ function widgets() {
       <small>${esc([DATA.role, DATA.location].filter(Boolean).join(" · "))}</small>
       <div class="btns"><button class="btn small pri" data-launch="about">About me</button><button class="btn small" data-launch="contact">Contact</button></div>
     </div>
-    <div class="wdg clockw"><div class="t" id="wTime"></div><div class="d" id="wDate"></div></div>`;
+    <div class="wdg clockw"><div class="t" id="wTime"></div><div class="d" id="wDate"></div></div>
+    ${nowItems().length ? `<div class="wdg noww"><span class="wt">Currently working on</span>${nowItems().map(n => {
+      const inner = `<b>${esc(n.t)}</b>${n.note ? `<small>${esc(n.note)}</small>` : ""}`;
+      return n.p ? `<button class="nw" data-repo="${esc(n.p.id)}">${inner}</button>` : `<div class="nw">${inner}</div>`; }).join("")}</div>` : ""}`;
   tick();
 }
 $("#icons").innerHTML = APPS.map(a => `<button class="ic" data-launch="${a.id}">${tile(a)}<span class="lb">${esc(a.title)}</span></button>`).join("");
@@ -548,7 +599,7 @@ document.addEventListener("click", async e => {
   else if (d.filter) { S.filter = d.filter; paint("hub"); }
   else if (d.act === "reload") paint("contact");
   else if (d.page) { S.page = d.page; paint("contact"); }
-  else if (d.note) { S.note = d.note; paint("notes"); }
+  else if (d.note) { S.note = d.note; openApp("notes"); paint("notes"); }
   else if ("albumOpen" in d) { S.album = d.albumOpen; S.photo = +d.idx; openApp("photos"); paint("photos"); }
   else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
   else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
