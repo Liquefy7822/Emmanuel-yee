@@ -2,7 +2,10 @@
 /* ===== Content: saved from /admin, falls back to SEED ===== */
 const SEED = {"name": "Emmanuel Yee", "handle": "Liquefy7822", "role": "Accelerating Change", "school": "Singapore Polytechnic", "location": "Singapore", "bio": "A student interested in electronics and digital citizenship. This is where I keep my work in electronics, coding and leadership: project overviews, case studies and notes on how things got made.", "email": "emmanuelyeesp@gmail.com", "github": "https://github.com/Liquefy7822", "linkedin": "https://www.linkedin.com/in/emmanuelyee", "instagram": "https://www.instagram.com/emmanuelyeet", "tally": "https://tally.so/r/8Nd2zx", "resume": "", "links": [], "education": [{"school": "Singapore Polytechnic", "course": "DEEE", "years": "2026-2029"}, {"school": "School of Science and Technology, Singapore", "course": "", "years": "2021-2025"}], "skills": [], "projects": [{"show": true, "pin": false, "title": "NUT-EEE", "context": "NTU Innovation Challenge 2026", "year": "2026", "tags": "Design", "status": "", "summary": "A satirical sales website for a fictional robot that pushes barrels of fuel across Saturn's moon Titan, designed in Figma.", "detail": "The joke: Earth's oil won't last forever, so NUT-EEE goes to Titan, where lakes of hydrocarbons sit on the surface (as NASA's Cassini mission found), and pushes barrels of it to a \"space gas station\" depot. Pushing beats lifting in low gravity, so the robot has one job: pushing.\n\n## Pages\n- **Home:** hero, vision and mission, the bot, why invest\n- **Product:** specs and three models: NUT-EEE LITE, NUT-EEE 1, NUT-EEE MAX\n- **Vision:** timeline and how it works\n- **Sponsors:** parody founding backers and galactic partners\n- **Contact** and **Buy:** form, model picker, checkout and confirmation screens\n\n## Design\n- Space Black `#0A0B0F` with Depot Orange `#FF6A2B` as the accent\n- Barlow Condensed for headings, Inter for body text\n- 1440px desktop frames with shared Nav, Footer and Button components, linked as a clickable prototype\n\nClaude helped draft some of the copy and set up parts of the layout; design choices and final edits are my own.\n\n*This is a parody: the company, products and backers are fictional.*\n\n[Source on GitHub](https://github.com/Liquefy7822/ntu-innovation-challenge-2026)", "role": "Designer", "stack": "Figma", "link": "https://www.figma.com/proto/I8KZ3Z3i14JFxoPjNn95MQ/IONIX-2?node-id=0-1", "image": "https://raw.githubusercontent.com/Liquefy7822/ntu-innovation-challenge-2026/main/screenshots/all-pages.png"}, {"show": true, "title": "Mobile Legends drafting helper", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A tool that helps players draft their team in Mobile Legends.", "detail": "", "role": "", "stack": "", "link": "https://mobile-legends-drafting.percyjackson.workers.dev/"}, {"show": true, "title": "Motivational-OS", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "Counts the days left to the O-level exams and helps you stay motivated.", "detail": "", "role": "", "stack": "", "link": "https://motivational-olvl.percyjackson.workers.dev/"}, {"show": true, "title": "Data viewer", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A viewer for readings from a temperature and light sensor.", "detail": "", "role": "", "stack": "", "link": "https://sit-sst-st.netlify.app/"}, {"show": true, "title": "Microclimate of a school", "context": "Research, team of three", "year": "", "tags": "Research", "status": "", "summary": "An investigation of the microclimate at different locations within a school, using microcontrollers.", "detail": "", "role": "", "stack": "Microcontrollers", "link": "https://docs.google.com/document/d/e/2PACX-1vRRfZl9K7pVCKTUbmwZoKOzb8mTXKUChUCIboiVIZFSu8LLETlcKyvgoTEP4Elq-0yO8AmSwy3tq5fq/pub"}], "achievements": [{"date": "2023-11-15", "title": "Singapore Youth Science Fair 2023", "note": "Distinction Award"}, {"date": "2023-11-15", "title": "Youth Cyber Exploration Programme 2023", "note": "Ethical hacking and cybersecurity"}, {"date": "2023-10-20", "title": "OpportunityX Program 2023", "note": "Participant"}, {"date": "2023-08-20", "title": "Singapore Science and Engineering Fair 2023", "note": "Participant"}], "accent": "#E8690C"};
 const split = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+// ?preview=1 shows the unsaved content from /admin (kept in this browser), drafts included.
+const PREVIEW = new URLSearchParams(location.search).has("preview");
 async function load() {
+  if (PREVIEW) { try { const d = JSON.parse(localStorage.getItem("portfolio-preview")); if (d && typeof d.name === "string") return d; } catch (e) {} }
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 4000);
     const r = await fetch("/api/data", {cache: "no-store", signal: ac.signal});
@@ -20,9 +23,9 @@ const DATA = {
   links: [["GitHub", F.github], ["LinkedIn", F.linkedin], ["Instagram", F.instagram]].map(([label, url]) => ({label, url})).concat(F.links || []).filter(l => l.url),
   education: (F.education || []).filter(e => e.school),
   skills: (F.skills || []).map(g => ({group: g.group || "", items: split(g.items)})).filter(g => g.items.length),
-  projects: (F.projects || []).filter(p => p.show !== false && p.title).map((p, i) => ({...p, id: "p" + i, tags: split(p.tags), stack: split(p.stack)})),
+  projects: (F.projects || []).filter(p => (p.show !== false || PREVIEW) && p.title).map((p, i) => ({...p, id: "p" + i, draft: p.show === false, tags: split(p.tags), stack: split(p.stack)})),
   achievements: (F.achievements || []).filter(a => a.title).map(a => ({...a, date: String(a.date || "")})),
-  notes: (F.notes || []).filter(n => n.title || n.body).map((n, i) => ({...n, id: "n" + i, date: String(n.date || ""), event: String(n.event || "").trim()})).sort((a, b) => b.date.localeCompare(a.date)),
+  notes: (F.notes || []).filter(n => (n.title || n.body) && (!n.draft || PREVIEW)).map((n, i) => ({...n, id: "n" + i, date: String(n.date || ""), event: String(n.event || "").trim()})).sort((a, b) => b.date.localeCompare(a.date)),
   photos: (F.photos || []).filter(p => /^https:\/\//.test(p.image || ""))
 };
 const VERSION = "4.0";
@@ -175,7 +178,7 @@ function md(src) {
 const lang = p => { const l = p.stack[0] || p.tags[0]; return l ? `<span><i class="ldot" style="background:${hue(l)}"></i>${esc(l)}</span>` : ""; };
 const repoMatches = p => (S.filter === "All" || p.tags.includes(S.filter)) && (!S.q || [p.title, p.summary, ...p.tags, ...p.stack].join(" ").toLowerCase().includes(S.q.toLowerCase()));
 const repoList = () => DATA.projects.filter(repoMatches).map(p => `<div class="ritem">
-    <div><span><button class="rname" data-repo="${esc(p.id)}">${esc(p.title)}</button> <span class="pub">Public</span>${p.status ? ` <span class="pill">${esc(p.status)}</span>` : ""}</span>
+    <div><span><button class="rname" data-repo="${esc(p.id)}">${esc(p.title)}</button> <span class="pub">${p.draft ? "Draft" : "Public"}</span>${p.status ? ` <span class="pill">${esc(p.status)}</span>` : ""}</span>
     <p class="rsum">${esc(p.summary)}</p>
     ${p.tags.length ? `<div class="topics">${p.tags.map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>` : ""}
     <div class="rmeta">${lang(p)}${p.context ? `<span>${esc(p.context)}</span>` : ""}${p.year ? `<span>${esc(p.year)}</span>` : ""}</div></div>
@@ -214,7 +217,7 @@ const vHubHome = () => {
 };
 const vRepo = p => hubBar(`${owner()} / <b>${esc(slug(p.title))}</b>`) + `<div class="hubwrap">
     <button class="back" data-back>${I.back}All repositories</button>
-    <div class="rtitle">${I.repo}<h1>${owner()} / <b>${esc(slug(p.title))}</b></h1><span class="pub">Public</span><span class="sp"></span>${url(p.link) ? `<a class="btn pri" href="${url(p.link)}" target="_blank" rel="noopener">Open project ${I.ext}</a>` : ""}</div>
+    <div class="rtitle">${I.repo}<h1>${owner()} / <b>${esc(slug(p.title))}</b></h1><span class="pub">${p.draft ? "Draft" : "Public"}</span><span class="sp"></span>${url(p.link) ? `<a class="btn pri" href="${url(p.link)}" target="_blank" rel="noopener">Open project ${I.ext}</a>` : ""}</div>
     ${url(p.image) ? `<img class="shot-lg" src="${url(p.image)}" alt="Screenshot of ${esc(p.title)}">` : ""}
     <div class="rgrid">
       <div class="readme"><header class="mono">README.md</header><div class="md"><h3>${esc(p.title)}</h3>${p.detail ? md(p.detail) : `<p>${esc(p.summary)}</p>`}${p.role ? `<p><b>My role:</b> ${esc(p.role)}</p>` : ""}</div></div>
@@ -250,7 +253,7 @@ const noteSide = () => { const cur = (DATA.notes.find(n => n.id === S.note) || D
   return `<div class="lbl">Notebook</div>` + DATA.notes.map(n => `<button data-note="${n.id}" aria-current="${cur === n.id}"><span class="nt"><b>${esc(n.title || "Untitled")}</b><small>${esc([n.event, n.date].filter(Boolean).join(" · "))}</small></span></button>`).join(""); };
 const vNote = () => { const n = DATA.notes.find(x => x.id === S.note) || DATA.notes[0]; if (!n) return "";
   const pics = n.event ? DATA.photos.filter(p => albumOf(p) === n.event) : [];
-  return `<article class="note"><p class="v mono">${n.event ? `<span class="pill">${esc(n.event)}</span> ` : ""}${esc(n.date)}</p><h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div>
+  return `<article class="note"><p class="v mono">${n.draft ? `<span class="pill">Draft</span> ` : ""}${n.event ? `<span class="pill">${esc(n.event)}</span> ` : ""}${esc(n.date)}</p><h1>${esc(n.title || "Untitled")}</h1><div class="md flushmd">${md(n.body)}</div>
     ${pics.length ? `<h2>Photos from ${esc(n.event)}</h2><div class="pgrid">${pics.map((p, i) => `<button data-album-open="${esc(n.event)}" data-idx="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}</article>`; };
 // Photos are grouped into an album per event; with no events at all, it's one flat gallery.
 const albumOf = p => String(p.event || "").trim();
@@ -642,6 +645,12 @@ addEventListener("resize", () => {
   for (const id in W) { const st = W[id]; st.x = clamp(st.x, 120 - st.w, Math.max(0, r.width - 120)); st.y = clamp(st.y, 0, Math.max(0, r.height - 44)); geo(id); }
 });
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (A[h]) openApp(h); });
+
+/* ===== preview mode ===== */
+if (PREVIEW) {
+  $(".menubar .sp").insertAdjacentHTML("beforebegin", `<span class="pvw">Preview · not published</span>`);
+  addEventListener("storage", e => { if (e.key === "portfolio-preview") location.reload(); }); // live: pressing Preview again refreshes this tab
+}
 
 /* ===== start ===== */
 $("#themeQuick").innerHTML = root.dataset.os === "dark" ? I.sun : I.moon;

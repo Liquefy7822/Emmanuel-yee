@@ -10,7 +10,7 @@ const LISTS = {
   skills: {name:"Skill group", fields:[["group","Group name"],["items","Items, comma-separated"]]},
   projects: {name:"Project", show:true, pin:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"]]},
   achievements: {name:"Achievement", fields:[["date","Date"],["title","Title"],["note","Result / note"]]},
-  notes: {name:"Reflection", fields:[["title","Title"],["event","Event label (same name as the photo album)"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
+  notes: {name:"Reflection", draft:true, fields:[["title","Title"],["event","Event label (same name as the photo album)"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
   photos: {name:"Photo", fields:[["image","Photo","img"],["event","Event / album"],["caption","Caption"],["date","Date"]]}
 };
 const SEED = {"name": "Emmanuel Yee", "handle": "Liquefy7822", "role": "Accelerating Change", "school": "Singapore Polytechnic", "location": "Singapore", "bio": "A student interested in electronics and digital citizenship. This is where I keep my work in electronics, coding and leadership: project overviews, case studies and notes on how things got made.", "email": "emmanuelyeesp@gmail.com", "github": "https://github.com/Liquefy7822", "linkedin": "https://www.linkedin.com/in/emmanuelyee", "instagram": "https://www.instagram.com/emmanuelyeet", "tally": "https://tally.so/r/8Nd2zx", "resume": "", "links": [], "education": [{"school": "Singapore Polytechnic", "course": "DEEE", "years": "2026-2029"}, {"school": "School of Science and Technology, Singapore", "course": "", "years": "2021-2025"}], "skills": [], "projects": [{"show": true, "pin": false, "title": "NUT-EEE", "context": "NTU Innovation Challenge 2026", "year": "2026", "tags": "Design", "status": "", "summary": "A satirical sales website for a fictional robot that pushes barrels of fuel across Saturn's moon Titan, designed in Figma.", "detail": "The joke: Earth's oil won't last forever, so NUT-EEE goes to Titan, where lakes of hydrocarbons sit on the surface (as NASA's Cassini mission found), and pushes barrels of it to a \"space gas station\" depot. Pushing beats lifting in low gravity, so the robot has one job: pushing.\n\n## Pages\n- **Home:** hero, vision and mission, the bot, why invest\n- **Product:** specs and three models: NUT-EEE LITE, NUT-EEE 1, NUT-EEE MAX\n- **Vision:** timeline and how it works\n- **Sponsors:** parody founding backers and galactic partners\n- **Contact** and **Buy:** form, model picker, checkout and confirmation screens\n\n## Design\n- Space Black `#0A0B0F` with Depot Orange `#FF6A2B` as the accent\n- Barlow Condensed for headings, Inter for body text\n- 1440px desktop frames with shared Nav, Footer and Button components, linked as a clickable prototype\n\nClaude helped draft some of the copy and set up parts of the layout; design choices and final edits are my own.\n\n*This is a parody: the company, products and backers are fictional.*\n\n[Source on GitHub](https://github.com/Liquefy7822/ntu-innovation-challenge-2026)", "role": "Designer", "stack": "Figma", "link": "https://www.figma.com/proto/I8KZ3Z3i14JFxoPjNn95MQ/IONIX-2?node-id=0-1", "image": "https://raw.githubusercontent.com/Liquefy7822/ntu-innovation-challenge-2026/main/screenshots/all-pages.png"}, {"show": true, "title": "Mobile Legends drafting helper", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A tool that helps players draft their team in Mobile Legends.", "detail": "", "role": "", "stack": "", "link": "https://mobile-legends-drafting.percyjackson.workers.dev/"}, {"show": true, "title": "Motivational-OS", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "Counts the days left to the O-level exams and helps you stay motivated.", "detail": "", "role": "", "stack": "", "link": "https://motivational-olvl.percyjackson.workers.dev/"}, {"show": true, "title": "Data viewer", "context": "Side project", "year": "", "tags": "Software", "status": "", "summary": "A viewer for readings from a temperature and light sensor.", "detail": "", "role": "", "stack": "", "link": "https://sit-sst-st.netlify.app/"}, {"show": true, "title": "Microclimate of a school", "context": "Research, team of three", "year": "", "tags": "Research", "status": "", "summary": "An investigation of the microclimate at different locations within a school, using microcontrollers.", "detail": "", "role": "", "stack": "Microcontrollers", "link": "https://docs.google.com/document/d/e/2PACX-1vRRfZl9K7pVCKTUbmwZoKOzb8mTXKUChUCIboiVIZFSu8LLETlcKyvgoTEP4Elq-0yO8AmSwy3tq5fq/pub"}], "achievements": [{"date": "2023-11-15", "title": "Singapore Youth Science Fair 2023", "note": "Distinction Award"}, {"date": "2023-11-15", "title": "Youth Cyber Exploration Programme 2023", "note": "Ethical hacking and cybersecurity"}, {"date": "2023-10-20", "title": "OpportunityX Program 2023", "note": "Participant"}, {"date": "2023-08-20", "title": "Singapore Science and Engineering Fair 2023", "note": "Participant"}], "accent": "#E8690C"};
@@ -32,9 +32,9 @@ function fillSingles(d = {}) {
 function item(list, v = {}) {
   const L = LISTS[list], n = ++uid;
   const el = document.createElement("div");
-  el.className = "item" + (L.show && v.show === false ? " off" : "");
+  el.className = "item" + ((L.show && v.show === false) || (L.draft && v.draft) ? " off" : "");
   el.dataset.list = list;
-  el.innerHTML = `<div class="ihead"><b>${L.name}</b><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
+  el.innerHTML = `<div class="ihead"><span><span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span><b>${L.name}</b></span><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}${L.draft ? `<label class="chk"><input type="checkbox" data-k="draft" ${v.draft ? "checked" : ""}> Draft</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
     L.fields.map(([k, l, a]) => field(`i${n}-${k}`, l, v[k], a)).join("");
   el.querySelectorAll("input[type=text],textarea").forEach((x, i) => x.dataset.k = L.fields[i][0]);
   $("#l-" + list).append(el);
@@ -120,6 +120,7 @@ const form = $("#form");
 form.addEventListener("input", e => {
   if (e.target.id === "accent") { accent = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(accent)) document.documentElement.style.setProperty("--accent", accent); }
   if (e.target.dataset.k === "show") e.target.closest(".item").classList.toggle("off", !e.target.checked);
+  if (e.target.dataset.k === "draft") e.target.closest(".item").classList.toggle("off", e.target.checked);
   if (e.target.closest(".upl") && e.target.type === "text") { const pv = e.target.closest(".upl").querySelector(".pv"); if (pv) { pv.hidden = !https(e.target.value); if (https(e.target.value)) pv.src = e.target.value; } }
   dirty = true; status("Unsaved changes"); todoSoon();
 });
@@ -145,6 +146,42 @@ form.addEventListener("click", e => {
   else if (b.dataset.c) { accent = b.dataset.c; swatches(); }
   else return;
   dirty = true; status("Unsaved changes"); todoSoon();
+});
+
+/* ---- drag items by ⠿ to reorder; drop image files on a field or the Photos list to upload ---- */
+let dragged = null;
+const dropTarget = t => t.closest?.(".upl") || t.closest?.("#l-photos");
+form.addEventListener("pointerdown", e => { const g = e.target.closest(".grip"); if (g) g.closest(".item").draggable = true; });
+form.addEventListener("pointerup", () => { if (!dragged) $$(".item[draggable=true]").forEach(x => x.draggable = false); });
+form.addEventListener("dragstart", e => {
+  const it = e.target.closest?.(".item"); if (!it?.draggable) return;
+  dragged = it; it.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "");
+});
+form.addEventListener("dragend", () => {
+  if (!dragged) return;
+  dragged.classList.remove("dragging"); dragged.draggable = false; dragged = null;
+  dirty = true; status("Unsaved changes"); todoSoon();
+});
+form.addEventListener("dragover", e => {
+  if (dragged) {
+    const over = e.target.closest(".item");
+    e.preventDefault();
+    if (!over || over === dragged || over.dataset.list !== dragged.dataset.list) return;
+    const r = over.getBoundingClientRect();
+    over.parentNode.insertBefore(dragged, e.clientY > r.top + r.height / 2 ? over.nextSibling : over);
+  } else if ([...e.dataTransfer.types].includes("Files")) {
+    const t = dropTarget(e.target); $$(".over").forEach(x => x !== t && x.classList.remove("over"));
+    if (t) { e.preventDefault(); t.classList.add("over"); }
+  }
+});
+form.addEventListener("dragleave", e => { if (!e.relatedTarget || !form.contains(e.relatedTarget)) $$(".over").forEach(x => x.classList.remove("over")); });
+form.addEventListener("drop", e => {
+  if (dragged) { e.preventDefault(); return; }
+  const t = dropTarget(e.target); $$(".over").forEach(x => x.classList.remove("over"));
+  if (!t || !e.dataTransfer.files.length) return;
+  e.preventDefault();
+  const input = t.matches(".upl") ? t.querySelector("input[type=file]") : $("#bulkFiles");
+  input.files = e.dataTransfer.files; input.dispatchEvent(new Event("change", {bubbles: true}));
 });
 
 /* ---- several photos at once, all filed under one event ---- */
@@ -181,6 +218,11 @@ $("#loadHist").onclick = async () => {
 };
 addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
 
+// Preview: hand the unsaved content to the site through this browser's storage; an open preview tab reloads itself.
+$("#preview").onclick = () => {
+  try { localStorage.setItem("portfolio-preview", JSON.stringify(collect())); } catch (e) { return status("Couldn't start the preview: too much content for this browser's storage."); }
+  open("/?preview=1", "portfolio-preview");
+};
 $("#save").onclick = async () => {
   if (busy) return;
   const d = collect();

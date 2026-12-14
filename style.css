@@ -265,6 +265,7 @@ img.av{object-fit:cover;padding:0;background:var(--fill)}
 .spot li span{flex:1;display:grid;min-width:0}.spot small{color:var(--ink2);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spot em{font-style:normal;font-size:11.5px;color:var(--ink2)}
 .spot .none{padding:12px;color:var(--ink2)}
+.pvw{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--accent);color:var(--on);margin-left:6px}
 .toast{position:fixed;left:50%;top:44px;transform:translateX(-50%);padding:6px 12px;border-radius:8px;background:var(--bar);border:1px solid var(--line);box-shadow:var(--shadow);font-size:12.5px;opacity:0;transition:opacity var(--t);pointer-events:none;z-index:9500}
 .toast.on{opacity:1}
 
