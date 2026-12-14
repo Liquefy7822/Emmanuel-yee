@@ -34,7 +34,7 @@ function item(list, v = {}) {
   const el = document.createElement("div");
   el.className = "item" + ((L.show && v.show === false) || (L.draft && v.draft) ? " off" : "");
   el.dataset.list = list;
-  el.innerHTML = `<div class="ihead"><span><span class="grip" title="Drag to reorder" aria-hidden="true">⠿</span><b>${L.name}</b></span><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}${L.draft ? `<label class="chk"><input type="checkbox" data-k="draft" ${v.draft ? "checked" : ""}> Draft</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
+  el.innerHTML = `<div class="ihead"><span><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><b>${L.name}</b></span><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}${L.draft ? `<label class="chk"><input type="checkbox" data-k="draft" ${v.draft ? "checked" : ""}> Draft</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
     L.fields.map(([k, l, a]) => field(`i${n}-${k}`, l, v[k], a)).join("");
   el.querySelectorAll("input[type=text],textarea").forEach((x, i) => x.dataset.k = L.fields[i][0]);
   $("#l-" + list).append(el);
@@ -151,15 +151,14 @@ form.addEventListener("click", e => {
 /* ---- drag items by ⠿ to reorder; drop image files on a field or the Photos list to upload ---- */
 let dragged = null;
 const dropTarget = t => t.closest?.(".upl") || t.closest?.("#l-photos");
-form.addEventListener("pointerdown", e => { const g = e.target.closest(".grip"); if (g) g.closest(".item").draggable = true; });
-form.addEventListener("pointerup", () => { if (!dragged) $$(".item[draggable=true]").forEach(x => x.draggable = false); });
 form.addEventListener("dragstart", e => {
-  const it = e.target.closest?.(".item"); if (!it?.draggable) return;
-  dragged = it; it.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", "");
+  if (!e.target.classList?.contains("grip")) return;
+  dragged = e.target.closest(".item"); dragged.classList.add("dragging");
+  e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", ""); e.dataTransfer.setDragImage(dragged, 20, 20);
 });
 form.addEventListener("dragend", () => {
   if (!dragged) return;
-  dragged.classList.remove("dragging"); dragged.draggable = false; dragged = null;
+  dragged.classList.remove("dragging"); dragged = null;
   dirty = true; status("Unsaved changes"); todoSoon();
 });
 form.addEventListener("dragover", e => {
@@ -167,8 +166,8 @@ form.addEventListener("dragover", e => {
     const over = e.target.closest(".item");
     e.preventDefault();
     if (!over || over === dragged || over.dataset.list !== dragged.dataset.list) return;
-    const r = over.getBoundingClientRect();
-    over.parentNode.insertBefore(dragged, e.clientY > r.top + r.height / 2 ? over.nextSibling : over);
+    const below = dragged.compareDocumentPosition(over) & Node.DOCUMENT_POSITION_FOLLOWING; // swap as soon as you enter a neighbour
+    over.parentNode.insertBefore(dragged, below ? over.nextSibling : over);
   } else if ([...e.dataTransfer.types].includes("Files")) {
     const t = dropTarget(e.target); $$(".over").forEach(x => x !== t && x.classList.remove("over"));
     if (t) { e.preventDefault(); t.classList.add("over"); }
