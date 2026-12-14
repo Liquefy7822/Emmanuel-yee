@@ -45,11 +45,12 @@ h1,h2,h3,p{margin:0}
 .ic .lb{font-size:12px;font-weight:500;line-height:1.25;text-align:center;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--win) 70%,transparent)}
 .ic:focus-visible{outline:0}.ic:focus-visible .lb{background:var(--accent);color:var(--on)}
 .ic .g svg{stroke-width:1.8}
-.win{position:absolute;display:flex;flex-direction:column;background:var(--win);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow),var(--hi);border-radius:12px;overflow:hidden;animation:pop 160ms ease-out;transition:opacity var(--t),transform var(--t)}
+.win{position:absolute;display:flex;flex-direction:column;background:var(--win);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:1px solid var(--line);box-shadow:var(--shadow),var(--hi);border-radius:12px;overflow:hidden;}
 @keyframes pop{from{opacity:0;transform:scale(.96)}}
+.win.closing{pointer-events:none}
 .win:not(.front){box-shadow:0 10px 30px rgba(0,0,0,.12),var(--hi)}
 .win:not(.front) .lights button{background:var(--line)}
-.win.min{opacity:0;transform:scale(.9) translateY(60px);pointer-events:none;visibility:hidden;transition:opacity var(--t),transform var(--t),visibility 0s 140ms}
+.win.min{pointer-events:none;visibility:hidden}
 .win.max{left:0!important;top:0!important;width:100%!important;height:calc(100% - 84px)!important;border-radius:0;border-inline:0;border-top:0}
 .win.drag{transition:none;animation:none;user-select:none}
 .tbar{height:36px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px 0 12px;background:var(--bar);border-bottom:1px solid var(--line);user-select:none;touch-action:none;cursor:grab}
