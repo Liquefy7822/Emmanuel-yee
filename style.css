@@ -109,19 +109,19 @@ h1{font-size:clamp(28px,3.6vw,38px);line-height:1.05;font-weight:700;letter-spac
 h2{font-size:15px;font-weight:600;margin:24px 0 10px}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--ink2);padding:10px 0;border-block:1px solid var(--line)}
 .facts b{color:var(--ink);font-weight:500}
-/* About Me homepage: big section titles so the page can be skimmed */
-.about .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 14px}
-.about h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
-.about .more{font-size:13px;color:var(--accent);white-space:nowrap}
-.about .more:hover{text-decoration:underline}
+/* About Me homepage (.home): big section titles so the page can be skimmed */
+.home .sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:36px 0 14px}
+.home h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
+.home .more{font-size:13px;color:var(--accent);white-space:nowrap}
+.home .more:hover{text-decoration:underline}
 .heroimg{width:100%;max-width:300px;aspect-ratio:1;object-fit:cover;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);justify-self:center}
-.about .feat{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
-.about .thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);margin-bottom:4px}
-.about .ctx{font-size:11.5px;color:var(--ink2)}
-.about .act{padding:2px 0;border-bottom:1px solid var(--line)}.about .act:last-child{border-bottom:0}
-.about .act .row{border:0}
-.about .act p,.about .pts{margin:-4px 14px 10px;color:var(--ink2);font-size:13px}
-.about .pts{padding-left:16px}
+.home .feat{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.home .thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);margin-bottom:4px}
+.home .ctx{font-size:11.5px;color:var(--ink2)}
+.home .act{padding:2px 0;border-bottom:1px solid var(--line)}.home .act:last-child{border-bottom:0}
+.home .act .row{border:0}
+.home .act p,.home .pts{margin:-4px 14px 10px;color:var(--ink2);font-size:13px}
+.home .pts{padding-left:16px}
 .skl{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .skl h3{font-size:13px;font-weight:600;margin-bottom:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
@@ -157,9 +157,9 @@ button.card:hover{border-color:var(--accent)}
 .swatches button{width:22px;height:22px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 .swatches button[aria-pressed=true]{border-color:var(--ink)}
 .about{display:grid;justify-items:center;text-align:center;gap:6px;padding:28px 20px}
-.about .av{width:84px;height:84px;border-radius:22px;font-size:30px;box-shadow:var(--shadow)}
+.home .av{width:84px;height:84px;border-radius:22px;font-size:30px;box-shadow:var(--shadow)}
 .about h1{font-size:24px;margin-top:8px}
-.about .v{color:var(--ink2);font-size:13px}
+.home .v{color:var(--ink2);font-size:13px}
 .spec{display:grid;grid-template-columns:auto auto;gap:4px 14px;font-size:12.5px;margin-top:12px;text-align:left}
 .spec span:nth-child(odd){color:var(--ink2);text-align:right}
 .term{flex:1;overflow:auto;background:#141416;color:#E5E5EA;font:13px/1.55 "JetBrains Mono","SF Mono",ui-monospace,monospace;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}

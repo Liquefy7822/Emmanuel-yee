@@ -161,7 +161,7 @@ const vAbout = () => {
   const pinned = DATA.projects.filter(p => p.pin), featured = (pinned.length ? pinned : DATA.projects).slice(0, 4);
   const acts = (DATA.experience || []).filter(x => x.title);
   const awards = [...DATA.achievements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-  return `<div class="about">
+  return `<div class="home">
   <section class="hero">
     ${url(DATA.photo) ? `<img class="heroimg" src="${url(DATA.photo)}" alt="${esc(DATA.name)}">` : `<div class="art">${art()}</div>`}
     <div>
