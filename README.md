@@ -70,7 +70,7 @@ Apps with no content yet stay hidden until something is added.
 *   **🔎 Spotlight search:** <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>K</kbd> finds any app, project, note or link.
 *   **🐞 Noir & Blanc theme:** black and lime green in dark mode, white and ice blue in light mode, inspired by *Miraculous*. There's also a Classic scheme with five accent colours.
 *   **✏️ Private editor (`/admin`):** edit every field, upload images and PDFs, batch-upload event photos, follow a to-do list of what's missing, and restore any of the last 15 published versions.
-*   **🔐 Locked-down admin:** HTTP Basic Auth with constant-time password checks, a slow-down after wrong guesses, and a lockout after 20 failures.
+*   **🔐 Locked-down admin:** a full-screen sign-in page with a signed, HttpOnly session cookie (7 days; changing the password signs everyone out), constant-time password checks, a slow-down after wrong guesses, and a lockout after 20 failures.
 *   **🎵 Spotify integration:** the refresh token is stored AES-GCM encrypted. The client secret only lives in Vercel's encrypted environment variables.
 *   **📱 Mobile mode:** under 768px the desktop becomes a home screen, and apps open full screen.
 *   **♿ Accessible:** works with the keyboard, has visible focus rings, and respects *reduced motion*. No transition runs longer than 160ms.

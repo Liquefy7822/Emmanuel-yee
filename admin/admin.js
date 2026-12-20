@@ -279,7 +279,7 @@ $("#save").onclick = async () => {
     if (r.ok) {
       dirty = false;
       status("Published " + new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}) + ". Refresh the live site to see it.", true);
-    } else status((res.error || "Save failed (" + r.status + ")") + (r.status === 401 ? " Reload the page and sign in again; copy anything you need first." : " Your edits are still here."));
+    } else status((res.error || "Save failed (" + r.status + ")") + (r.status === 401 ? " Your sign-in has ended: copy anything you need, then reload the page to sign in again." : " Your edits are still here."));
   } catch (e) { status("Network error, nothing saved. Your edits are still here."); }
   busy = false;
 };
