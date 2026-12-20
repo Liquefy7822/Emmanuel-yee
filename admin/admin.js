@@ -1,12 +1,12 @@
 {
 const SINGLE = {
-  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["resumeBio","Résumé profile: formal 2–3 line summary, used only on the résumé (empty = use Bio)","","area"],["now","Currently working on (one per line, optional: Title — short note). Shown as a desktop widget.","","area"],["photo","Profile photo","","img"]],
+  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["resumeHeadline","Résumé headline: shown under your name on the résumé only (empty = use Headline)",""],["resumeBio","Résumé profile: formal 2–3 line summary, used only on the résumé (empty = use Bio)","","area"],["now","Currently working on (one per line, optional: Title — short note). Shown as a desktop widget.","","area"],["photo","Profile photo","","img"]],
   contact: [["email","Email",""],["github","GitHub URL",""],["linkedin","LinkedIn URL",""],["instagram","Instagram URL",""],["tally","Contact form (Tally link, e.g. https://tally.so/r/…)",""],["resume","Résumé (upload a PDF or paste a link)","","pdf"]],
   hub: [["hubReadme","README","","area"]]
 };
 const LISTS = {
   links: {name:"Link", fields:[["label","Label"],["url","URL"]]},
-  education: {name:"School", fields:[["school","School"],["course","Course / programme"],["years","Years (e.g. 2025–2028)"]]},
+  education: {name:"School", fields:[["school","School"],["course","Course / programme"],["years","Years (e.g. 2025–2028)"],["cvCourse","Full course name for the résumé (empty = use Course)"]]},
   skills: {name:"Skill group", fields:[["group","Group name"],["items","Items, comma-separated"]]},
   projects: {name:"Project", show:true, pin:true, cv:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"],["cvText","Résumé wording: one point per line, used only on the résumé (empty = use the summary)","area"]]},
   achievements: {name:"Achievement", cv:true, fields:[["date","Date"],["title","Title"],["note","Result / note"]]},

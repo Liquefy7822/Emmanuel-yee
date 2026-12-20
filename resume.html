@@ -79,12 +79,12 @@ function render(D) {
   const sec = (title, html) => html ? `<h2>${title}</h2>${html}` : "";
   document.getElementById("cv").innerHTML = `
     <h1>${esc(D.name)}</h1>
-    <p class="sub">${esc([D.role, D.school].filter(Boolean).join(" · "))}</p>
+    <p class="sub">${esc([D.resumeHeadline || D.role, D.school].filter(Boolean).join(" · "))}</p>
     <div class="contact">${contact.join("")}</div>
     ${D.resumeBio || D.bio ? `<h2>Profile</h2><p>${esc(D.resumeBio || D.bio)}</p>` : ""}
-    ${sec("Education", edu.map(e => `<div class="item"><div class="row"><b>${esc(e.school)}</b><span class="muted">${esc(e.years)}</span></div>${e.course ? `<p class="meta">${esc(e.course)}</p>` : ""}</div>`).join(""))}
+    ${sec("Education", edu.map(e => `<div class="item"><div class="row"><b>${esc(e.school)}</b><span class="muted">${esc(e.years)}</span></div>${e.cvCourse || e.course ? `<p class="meta">${esc(e.cvCourse || e.course)}</p>` : ""}</div>`).join(""))}
     ${sec("Projects", projects.map(p => `<div class="item"><div class="row"><b>${https(p.link) ? `<a href="${https(p.link)}">${esc(p.title)}</a>` : esc(p.title)}</b><span class="muted">${esc(p.year)}</span></div>
-      <p class="meta">${esc([p.context, p.role, p.stack].filter(Boolean).join(" · "))}</p>${lines(p.cvText || p.summary)}</div>`).join(""))}
+      ${p.stack ? `<p class="meta">${esc(list(p.stack).join(", "))}</p>` : ""}${lines(p.cvText || p.summary)}</div>`).join(""))}
     ${sec("Leadership &amp; Activities", acts.map(x => `<div class="item"><div class="row"><b>${esc(x.title)}${x.org ? ` · ${esc(x.org)}` : ""}</b><span class="muted">${esc(x.date)}</span></div>${lines(x.text)}</div>`).join(""))}
     ${sec("Achievements", awards.map(a => `<div class="item"><div class="row"><b>${esc(a.title)}</b><span class="muted">${esc(yr(a.date))}</span></div>${a.note ? `<p class="meta">${esc(a.note)}</p>` : ""}</div>`).join(""))}
     ${sec("Skills", skills.length ? `<div class="skills">${skills.map(g => `<div>${g.group ? `<b>${esc(g.group)}:</b> ` : ""}${esc(g.items.join(", "))}</div>`).join("")}</div>` : "")}`;
