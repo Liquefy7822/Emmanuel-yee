@@ -1,5 +1,5 @@
 import { next } from "@vercel/functions";
-import { clearCookie, failed, lockedOut, passwordOk, sessionCookie } from "./lib/auth.js";
+import { clearCookie, failed, lockedOut, passwordOk, sameOrigin, sessionCookie } from "./lib/auth.js";
 import { loginPage } from "./lib/login.js";
 
 export const config = { matcher: ["/admin", "/admin/:path*"], runtime: "nodejs" };
@@ -10,7 +10,7 @@ const go = (to, cookie) => new Response(null, { status: 303, headers: { location
 // Nothing under /admin is served until you sign in on /admin/login with the ADMIN_PASSWORD.
 export default async function middleware(request) {
   const path = new URL(request.url).pathname.replace(/\/$/, "");
-  if (path === "/admin/logout") return go("/admin/login", clearCookie);
+  if (path === "/admin/logout") return request.method === "POST" && sameOrigin(request) ? go("/admin/login", clearCookie) : go("/admin/");
   if (path === "/admin/login") {
     if (request.method !== "POST") return passwordOk(request) ? go("/admin/") : html(loginPage());
     if (lockedOut(request)) return html(loginPage("Too many wrong passwords. Try again in 15 minutes."), 429);

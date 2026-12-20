@@ -16,10 +16,24 @@ const ck = r.headers.get("set-cookie"); assert(/HttpOnly; Secure; SameSite=Lax/.
 const cookie = ck.split(";")[0];
 r = await mw(new Request(U + "/admin/", { headers: { cookie, accept: "text/html" } }));
 assert(r.headers.get("x-middleware-next") === "1" || r.status === 200, "session passes: " + r.status);
-assert(passwordOk(new Request(U + "/api/data", { method: "POST", headers: { cookie } })), "api accepts session");
+assert(passwordOk(new Request(U + "/api/data", { method: "POST", headers: { cookie, "sec-fetch-site": "same-origin" } })), "api accepts session");
 assert(!passwordOk(new Request(U, { headers: { cookie: cookie.replace(/.$/, c => c === "A" ? "B" : "A") } })), "tampered rejected");
 assert(!passwordOk(new Request(U, { headers: { cookie } }), "newpass"), "password change logs out");
 assert(!passwordOk(new Request(U, { headers: { cookie: "admin_session=1.abc" } })), "expired rejected");
 r = await mw(new Request(U + "/admin/login", { headers: { cookie } })); assert(r.status === 303, "signed-in login -> editor");
-r = await mw(new Request(U + "/admin/logout")); assert(/Max-Age=0/.test(r.headers.get("set-cookie")), "logout clears");
+
 console.log("login ok");
+// Qodo review fixes
+const S = (extra = {}) => ({ cookie, ...extra });
+assert(!passwordOk(new Request(U + "/api/data", { method: "POST", headers: S() })), "cookie write without origin rejected");
+assert(!passwordOk(new Request(U + "/api/data", { method: "POST", headers: S({ origin: "https://evil.x.test" }) })), "cross-origin write rejected");
+assert(!passwordOk(new Request(U + "/api/data", { method: "POST", headers: S({ "sec-fetch-site": "same-site" }) })), "sibling site rejected");
+assert(passwordOk(new Request(U + "/api/data", { method: "POST", headers: S({ "sec-fetch-site": "same-origin" }) })), "same-origin write ok");
+assert(passwordOk(new Request(U + "/api/data", { method: "POST", headers: S({ origin: U }) })), "origin match ok");
+assert(passwordOk(new Request(U + "/api/data", { method: "POST", headers: { "x-admin-password": "s3cret" } })), "password header still works");
+const stale = "Basic " + Buffer.from("a:oldpass").toString("base64");
+assert(passwordOk(new Request(U + "/admin/", { headers: S({ authorization: stale }) })), "valid cookie beats stale Basic header");
+r = await mw(new Request(U + "/admin/logout", { headers: { cookie } })); assert(!r.headers.get("set-cookie") && r.status === 303, "GET logout does nothing");
+r = await mw(new Request(U + "/admin/logout", { method: "POST", headers: { cookie, origin: "https://evil.test" } })); assert(!r.headers.get("set-cookie"), "cross-site logout ignored");
+r = await mw(new Request(U + "/admin/logout", { method: "POST", headers: { cookie, "sec-fetch-site": "same-origin" } })); assert(/Max-Age=0/.test(r.headers.get("set-cookie")), "same-origin POST logout clears");
+console.log("qodo fixes ok");
