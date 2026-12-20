@@ -306,7 +306,7 @@ const vPhotos = () => {
   return `${up}<div class="vhead"><h1>${esc(name)}</h1><p>${n} photo${n === 1 ? "" : "s"}</p></div>
     <div class="pgrid">${list.map((p, i) => `<button data-photo="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>`;
 };
-const embed = u => { const m = String(u).match(/drive\.google\.com\/file\/d\/([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : /\.pdf($|[?#])/i.test(u) ? u : ""; };
+const embed = u => { const m = String(u).match(/drive\.google\.com\/file\/d\/([\w-]+)/); return m ? `https://drive.google.com/file/d/${m[1]}/preview` : /\.pdf($|[?#])/i.test(u) || /^https:\/\/[^/]+\/resume($|[?#])/.test(u) ? u : ""; };
 const vResume = () => { const e = embed(DATA.resume);
   return `<div class="browser"><div class="btool"><div class="addr">${I.file}<span><b>${esc(DATA.name)}</b> — Résumé</span></div><a class="btn small" href="${url(DATA.resume)}" target="_blank" rel="noopener">Open ${I.ext}</a></div>
   ${e ? `<iframe class="pdf" src="${url(e)}" title="Résumé of ${esc(DATA.name)}"></iframe>` : `<div class="bpage"><h1>Résumé</h1><p class="lede">My résumé is hosted elsewhere.</p>${linkBtn(DATA.resume, "Open résumé", true)}</div>`}</div>`; };
