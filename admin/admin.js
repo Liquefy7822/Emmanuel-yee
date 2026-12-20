@@ -1,6 +1,6 @@
 {
 const SINGLE = {
-  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["now","Currently working on (one per line, optional: Title — short note). Shown as a desktop widget.","","area"],["photo","Profile photo","","img"]],
+  you: [["name","Name",""],["handle","Handle / username",""],["role","Headline",""],["school","Current school",""],["location","Location",""],["bio","Bio","","area"],["resumeBio","Résumé profile: formal 2–3 line summary, used only on the résumé (empty = use Bio)","","area"],["now","Currently working on (one per line, optional: Title — short note). Shown as a desktop widget.","","area"],["photo","Profile photo","","img"]],
   contact: [["email","Email",""],["github","GitHub URL",""],["linkedin","LinkedIn URL",""],["instagram","Instagram URL",""],["tally","Contact form (Tally link, e.g. https://tally.so/r/…)",""],["resume","Résumé (upload a PDF or paste a link)","","pdf"]],
   hub: [["hubReadme","README","","area"]]
 };
@@ -8,8 +8,9 @@ const LISTS = {
   links: {name:"Link", fields:[["label","Label"],["url","URL"]]},
   education: {name:"School", fields:[["school","School"],["course","Course / programme"],["years","Years (e.g. 2025–2028)"]]},
   skills: {name:"Skill group", fields:[["group","Group name"],["items","Items, comma-separated"]]},
-  projects: {name:"Project", show:true, pin:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"]]},
-  achievements: {name:"Achievement", fields:[["date","Date"],["title","Title"],["note","Result / note"]]},
+  projects: {name:"Project", show:true, pin:true, cv:true, fields:[["title","Title"],["context","Context (e.g. Hackathon, CCA, school)"],["year","Year"],["tags","Tags, comma-separated"],["status","Status (e.g. In progress)"],["summary","One-line summary"],["detail","README: what you did, how it works (same formatting as the Hub README)","area"],["role","Your role"],["stack","Tech / tools, comma-separated"],["link","Link"],["image","Screenshot","img"],["cvText","Résumé wording: one point per line, used only on the résumé (empty = use the summary)","area"]]},
+  achievements: {name:"Achievement", cv:true, fields:[["date","Date"],["title","Title"],["note","Result / note"]]},
+  experience: {name:"Activity", fields:[["title","Role (e.g. Workshop lead)"],["org","Organisation / event"],["date","Date (e.g. Jun 2026)"],["text","What you did: one point per line","area"]]},
   notes: {name:"Reflection", draft:true, fields:[["title","Title"],["event","Event label (same name as the photo album)"],["date","Date (YYYY-MM-DD)"],["body","Text","area"]]},
   wallpapers: {name:"Wallpaper", fields:[["image","Image (landscape, at least 1600px wide looks best)","img"],["name","Name shown in Settings"]]},
   photos: {name:"Photo", fields:[["image","Photo","img"],["event","Event / album"],["caption","Caption"],["date","Date"]]}
@@ -35,7 +36,7 @@ function item(list, v = {}) {
   const el = document.createElement("div");
   el.className = "item" + ((L.show && v.show === false) || (L.draft && v.draft) ? " off" : "");
   el.dataset.list = list;
-  el.innerHTML = `<div class="ihead"><span><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><b>${L.name}</b></span><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}${L.draft ? `<label class="chk"><input type="checkbox" data-k="draft" ${v.draft ? "checked" : ""}> Draft</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
+  el.innerHTML = `<div class="ihead"><span><span class="grip" draggable="true" title="Drag to reorder" aria-hidden="true">⠿</span><b>${L.name}</b></span><span class="ctl">${L.show ? `<label class="chk"><input type="checkbox" data-k="show" ${v.show === false ? "" : "checked"}> Show</label>` : ""}${L.pin ? `<label class="chk"><input type="checkbox" data-k="pin" ${v.pin ? "checked" : ""}> Pin</label>` : ""}${L.cv ? `<label class="chk"><input type="checkbox" data-k="cv" ${v.cv ? "checked" : ""}> On résumé</label>` : ""}${L.draft ? `<label class="chk"><input type="checkbox" data-k="draft" ${v.draft ? "checked" : ""}> Draft</label>` : ""}<button class="btn sm" type="button" data-up>Move up</button><button class="btn sm" type="button" data-del>Remove</button></span></div>` +
     L.fields.map(([k, l, a]) => field(`i${n}-${k}`, l, v[k], a)).join("");
   el.querySelectorAll("input[type=text],textarea").forEach((x, i) => x.dataset.k = L.fields[i][0]);
   $("#l-" + list).append(el);
