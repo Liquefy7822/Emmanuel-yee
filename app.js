@@ -130,7 +130,7 @@ const remember = id => { const {x, y, w, h} = W[id]; POS[id] = {x, y, w, h}; sto
 const DOCK = 84; // space the dock takes at the bottom of the desk
 const PROMPT = `${(DATA.handle || "guest").toLowerCase()}@portfolio ~ %`;
 const T = {lines: [{t:`Last login: ${new Date().toDateString()} on ttys000`}, {t:"Type 'help' to see what this terminal can do."}], hist: [], hi: 0};
-const tile = a => `<span class="g art"><img src="/icons/${a.id}.svg" alt="" draggable="false"></span>`;
+const tile = a => `<span class="g ico"><img src="/icons/${a.id}.svg" alt="" draggable="false"></span>`;
 
 /* ===== app views ===== */
 const chips = a => a.length ? `<div class="chips">${a.map(x => `<span class="chip mono">${esc(x)}</span>`).join("")}</div>` : "";
