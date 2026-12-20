@@ -48,7 +48,7 @@ h1,h2,h3,p{margin:0}
 .ic:hover .g{transform:translateY(-2px)}
 .g{--c:var(--accent);width:56px;height:56px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 72%,#fff),var(--c));box-shadow:0 6px 16px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transition:transform var(--t)}
 .g svg{width:28px;height:28px}
-.g.art{background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.22))}.g.art img{width:100%;height:100%;display:block}
+.g.ico{background:none;box-shadow:none;border-radius:0;filter:drop-shadow(0 4px 8px rgba(0,0,0,.22))}.g.ico img{width:100%;height:100%;display:block}
 .ic .lb{font-size:12px;font-weight:500;line-height:1.25;text-align:center;padding:1px 6px;border-radius:5px;background:color-mix(in srgb,var(--win) 70%,transparent)}
 .ic:focus-visible{outline:0}.ic:focus-visible .lb{background:var(--accent);color:var(--on)}
 .ic .g svg{stroke-width:1.8}
@@ -329,6 +329,7 @@ img.av{object-fit:cover;padding:0;background:var(--fill)}
   .rtools input,.spot input{font-size:16px}
   .dock{left:0;right:0;bottom:0;transform:none;border-radius:0;border-inline:0;border-bottom:0;justify-content:space-around;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:none}
   .dock .g{width:42px;height:42px;border-radius:11px}
-  .dock .sep,.dock .tip{display:none}
+  .dock .sep,.dock .tip,.dock .sep~button{display:none}
+  .dock .g{width:min(42px,calc((100vw - 64px) / 9));height:min(42px,calc((100vw - 64px) / 9))}
   .dock button.run::after{bottom:-4px}
 }
