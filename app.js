@@ -153,11 +153,17 @@ const art = () => `<svg viewBox="0 0 400 320" role="img" aria-label="Illustratio
   <rect x="300" y="248" width="56" height="22" rx="3" fill="none" stroke="var(--ink2)" stroke-width="2"/><path d="M300 259h-20M356 259h20" stroke="var(--ink2)" stroke-width="2"/>
 </svg>`;
 
+// About Me is the first thing visitors see, so it reads as one scrolling homepage that links out to every app.
 const vAbout = () => {
-  const now = DATA.projects.filter(p => p.status);
-  const featured = now.length ? now : DATA.projects.slice(0,3);
-  return `<section class="hero">
-    <div class="art">${art()}</div>
+  const sh = (title, go, label = "See all") => `<div class="sh"><h2>${title}</h2>${go && A[go] ? `<button class="more" data-go="${go}">${label} →</button>` : ""}</div>`;
+  const pts = t => { const l = String(t || "").split(/\r?\n/).map(x => x.replace(/^[-•]\s*/, "").trim()).filter(Boolean); return l.length > 1 ? `<ul class="pts">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : l.length ? `<p>${esc(l[0])}</p>` : ""; };
+  const now = nowItems(), building = now.length ? [] : DATA.projects.filter(p => p.status);
+  const pinned = DATA.projects.filter(p => p.pin), featured = (pinned.length ? pinned : DATA.projects).slice(0, 4);
+  const acts = (DATA.experience || []).filter(x => x.title);
+  const awards = [...DATA.achievements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  return `<div class="about">
+  <section class="hero">
+    ${url(DATA.photo) ? `<img class="heroimg" src="${url(DATA.photo)}" alt="${esc(DATA.name)}">` : `<div class="art">${art()}</div>`}
     <div>
       <p class="kick">${esc([DATA.role, DATA.school].filter(Boolean).join(" · "))}</p>
       <h1>${esc(DATA.name)}</h1>
@@ -170,12 +176,17 @@ const vAbout = () => {
     </div>
   </section>
   <div class="facts mono"><span><b>${DATA.projects.length}</b> projects</span><span><b>${DATA.achievements.length}</b> achievements</span>${DATA.location ? `<span>${esc(DATA.location)}</span>` : ""}${DATA.handle ? `<span>@${esc(DATA.handle)}</span>` : ""}</div>
-  ${featured.length ? `<h2>${now.length ? "Building now" : "Featured"}</h2>
-  <div class="grid">${featured.map(p => `<button class="card" data-proj="${esc(p.id)}">
-    ${p.status ? `<span><span class="pill">${esc(p.status)}</span></span>` : ""}
-    <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="mono" style="font-size:11.5px;color:var(--ink2)">${esc(p.context)}</span></button>`).join("")}</div>` : ""}
-  ${DATA.achievements.length ? `<h2>Latest recognition</h2>
-  <div class="group">${DATA.achievements.slice(0,3).map(a => `<div class="row"><span class="k">${esc(a.title)}</span><span class="v">${esc(a.note)}</span></div>`).join("")}</div>` : ""}`;
+  ${now.length || building.length ? sh("Building now") + `<div class="grid">${now.length
+    ? now.map(n => `<${n.p ? `button data-proj="${esc(n.p.id)}"` : "div"} class="card"><span><span class="pill">Now</span></span><h3>${esc(n.t)}</h3>${n.note ? `<p>${esc(n.note)}</p>` : ""}</${n.p ? "button" : "div"}>`).join("")
+    : building.map(p => `<button class="card" data-proj="${esc(p.id)}"><span><span class="pill">${esc(p.status)}</span></span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></button>`).join("")}</div>` : ""}
+  ${featured.length ? sh("Featured projects", "hub", "All projects") + `<div class="grid feat">${featured.map(p => `<button class="card" data-proj="${esc(p.id)}">
+    ${url(p.image) ? `<img class="thumb" src="${url(p.image)}" alt="" loading="lazy">` : ""}
+    <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="mono ctx">${esc([p.context, p.year].filter(Boolean).join(" · "))}</span></button>`).join("")}</div>` : ""}
+  ${acts.length ? sh("Leadership &amp; activities", "timeline", "Timeline") + `<div class="group">${acts.map(x => `<div class="act"><div class="row"><span class="k">${esc(x.title)}${x.org ? ` · ${esc(x.org)}` : ""}</span><span class="v">${esc(x.date)}</span></div>${pts(x.text)}</div>`).join("")}</div>` : ""}
+  ${awards.length ? sh("Achievements", "awards") + `<div class="group">${awards.map(a => `<div class="row"><span class="k">${esc(a.title)}</span><span class="v">${esc(a.note)}</span></div>`).join("")}</div>` : ""}
+  ${DATA.skills.length ? sh("Skills", "skills", "Skills &amp; education") + `<div class="skl">${DATA.skills.map(g => `<div><h3>${esc(g.group)}</h3>${chips(g.items)}</div>`).join("")}</div>` : ""}
+  ${sh("Get in touch")}<div class="btns"><button class="btn pri" data-go="contact">Contact me</button>${A.resume ? `<button class="btn" data-go="resume">Résumé</button>` : ""}${DATA.links.slice(0, 3).map(l => `<a class="btn" href="${url(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>
+  </div>`;
 };
 
 /* ===== My Hub ===== */
