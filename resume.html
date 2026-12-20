@@ -26,6 +26,8 @@
   .item p { margin: 1px 0 0; }
   .meta { color: #555; font-size: 9.5pt; }
   .skills div { margin: 0 0 3px; }
+  .item ul { margin: 2px 0 0; padding-left: 16px; }
+  .item li { margin: 0; }
   a { color: inherit; }
   /* Formal look for the exported PDF only; the web view above stays as is. */
   @media print {
@@ -54,6 +56,10 @@ const https = u => /^https:\/\//.test(u || "") ? esc(u) : "";
 const list = v => Array.isArray(v) ? v : String(v || "").split(",").map(s => s.trim()).filter(Boolean);
 const host = u => u.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "");
 const yr = d => String(d || "").slice(0, 4);
+// Items ticked "On résumé" win; with none ticked, everything is shown.
+const pick = a => a.some(x => x.cv) ? a.filter(x => x.cv) : a;
+// Résumé wording: one line = one point; a single line stays a sentence.
+const lines = t => { const l = String(t || "").split("\n").map(s => s.replace(/^[-•]\s*/, "").trim()).filter(Boolean); return l.length > 1 ? `<ul>${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : l.length ? `<p>${esc(l[0])}</p>` : ""; };
 
 function render(D) {
   document.title = `${D.name || "Résumé"} — Résumé`;
@@ -66,18 +72,20 @@ function render(D) {
   ].filter(Boolean);
   const edu = (D.education || []).filter(e => e.school);
   const skills = (D.skills || []).map(g => ({group: g.group, items: list(g.items)})).filter(g => g.items.length);
-  const projects = (D.projects || []).filter(p => p.show !== false && p.title)
+  const projects = pick((D.projects || []).filter(p => p.show !== false && p.title))
     .sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || String(b.year || "").localeCompare(String(a.year || "")));
-  const awards = (D.achievements || []).filter(a => a.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const awards = pick((D.achievements || []).filter(a => a.title)).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const acts = (D.experience || []).filter(x => x.title);
   const sec = (title, html) => html ? `<h2>${title}</h2>${html}` : "";
   document.getElementById("cv").innerHTML = `
     <h1>${esc(D.name)}</h1>
     <p class="sub">${esc([D.role, D.school].filter(Boolean).join(" · "))}</p>
     <div class="contact">${contact.join("")}</div>
-    ${D.bio ? `<h2>Profile</h2><p>${esc(D.bio)}</p>` : ""}
+    ${D.resumeBio || D.bio ? `<h2>Profile</h2><p>${esc(D.resumeBio || D.bio)}</p>` : ""}
     ${sec("Education", edu.map(e => `<div class="item"><div class="row"><b>${esc(e.school)}</b><span class="muted">${esc(e.years)}</span></div>${e.course ? `<p class="meta">${esc(e.course)}</p>` : ""}</div>`).join(""))}
     ${sec("Projects", projects.map(p => `<div class="item"><div class="row"><b>${https(p.link) ? `<a href="${https(p.link)}">${esc(p.title)}</a>` : esc(p.title)}</b><span class="muted">${esc(p.year)}</span></div>
-      <p class="meta">${esc([p.context, p.role, p.stack].filter(Boolean).join(" · "))}</p>${p.summary ? `<p>${esc(p.summary)}</p>` : ""}</div>`).join(""))}
+      <p class="meta">${esc([p.context, p.role, p.stack].filter(Boolean).join(" · "))}</p>${lines(p.cvText || p.summary)}</div>`).join(""))}
+    ${sec("Leadership &amp; Activities", acts.map(x => `<div class="item"><div class="row"><b>${esc(x.title)}${x.org ? ` · ${esc(x.org)}` : ""}</b><span class="muted">${esc(x.date)}</span></div>${lines(x.text)}</div>`).join(""))}
     ${sec("Achievements", awards.map(a => `<div class="item"><div class="row"><b>${esc(a.title)}</b><span class="muted">${esc(yr(a.date))}</span></div>${a.note ? `<p class="meta">${esc(a.note)}</p>` : ""}</div>`).join(""))}
     ${sec("Skills", skills.length ? `<div class="skills">${skills.map(g => `<div>${g.group ? `<b>${esc(g.group)}:</b> ` : ""}${esc(g.items.join(", "))}</div>`).join("")}</div>` : "")}`;
 }
