@@ -114,7 +114,7 @@ h2{font-size:15px;font-weight:600;margin:24px 0 10px}
 .home h2{font-size:22px;font-weight:700;letter-spacing:-.01em;margin:0}
 .home .more{font-size:13px;color:var(--accent);white-space:nowrap}
 .home .more:hover{text-decoration:underline}
-.heroimg{width:100%;max-width:300px;aspect-ratio:1;object-fit:cover;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);justify-self:center}
+.heroimg{width:100%;max-width:min(300px,45vw);aspect-ratio:1;object-fit:cover;border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);justify-self:center}
 .home .feat{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
 .home .thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--line);margin-bottom:4px}
 .home .ctx{font-size:11.5px;color:var(--ink2)}
