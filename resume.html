@@ -60,7 +60,7 @@ function render(D) {
   if (D.accent) document.documentElement.style.setProperty("--accent", D.accent);
   const contact = [
     D.email && `<a href="mailto:${esc(D.email)}">${esc(D.email)}</a>`,
-    D.location && esc(D.location),
+    D.location && `<span>${esc(D.location)}</span>`,
     ...[D.github, D.linkedin].filter(https).map(u => `<a href="${https(u)}">${esc(host(u))}</a>`),
     `<a href="${esc(location.origin)}">${esc(location.host)}</a>`
   ].filter(Boolean);
