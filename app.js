@@ -155,7 +155,7 @@ const art = () => `<svg viewBox="0 0 400 320" role="img" aria-label="Illustratio
 
 // About Me is the first thing visitors see, so it reads as one scrolling homepage that links out to every app.
 const vAbout = () => {
-  const sh = (title, go, label = "See all") => `<div class="sh"><h2>${title}</h2>${go && A[go] ? `<button class="more" data-go="${go}">${label} →</button>` : ""}</div>`;
+  const sh = (title, go, label = "See all") => `<div class="sh"><h2>${title}</h2>${go && A[go] ? `<button class="more" data-go="${go}">${label} <span class="ar" aria-hidden="true">→</span></button>` : ""}</div>`;
   const pts = t => { const l = String(t || "").split(/\r?\n/).map(x => x.replace(/^[-•]\s*/, "").trim()).filter(Boolean); return l.length > 1 ? `<ul class="pts">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : l.length ? `<p>${esc(l[0])}</p>` : ""; };
   const now = nowItems(), building = now.length ? [] : DATA.projects.filter(p => p.status);
   const pinned = DATA.projects.filter(p => p.pin), featured = (pinned.length ? pinned : DATA.projects).slice(0, 4);
@@ -163,7 +163,7 @@ const vAbout = () => {
   const awards = [...DATA.achievements].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
   return `<div class="home">
   <section class="hero">
-    ${url(DATA.photo) ? `<img class="heroimg" src="${url(DATA.photo)}" alt="${esc(DATA.name)}">` : `<div class="art">${art()}</div>`}
+    ${url(DATA.photo) ? `<div class="heroph"><img class="heroimg" src="${url(DATA.photo)}" alt="${esc(DATA.name)}"></div>` : `<div class="art">${art()}</div>`}
     <div>
       <p class="kick">${esc([DATA.role, DATA.school].filter(Boolean).join(" · "))}</p>
       <h1>${esc(DATA.name)}</h1>
@@ -180,8 +180,8 @@ const vAbout = () => {
     ? now.map(n => `<${n.p ? `button data-proj="${esc(n.p.id)}"` : "div"} class="card"><span><span class="pill">Now</span></span><h3>${esc(n.t)}</h3>${n.note ? `<p>${esc(n.note)}</p>` : ""}</${n.p ? "button" : "div"}>`).join("")
     : building.map(p => `<button class="card" data-proj="${esc(p.id)}"><span><span class="pill">${esc(p.status)}</span></span><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></button>`).join("")}</div>` : ""}
   ${featured.length ? sh("Featured projects", "hub", "All projects") + `<div class="grid feat">${featured.map(p => `<button class="card" data-proj="${esc(p.id)}">
-    ${url(p.image) ? `<img class="thumb" src="${url(p.image)}" alt="" loading="lazy">` : ""}
-    <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="mono ctx">${esc([p.context, p.year].filter(Boolean).join(" · "))}</span></button>`).join("")}</div>` : ""}
+    ${url(p.image) ? `<span class="thumb"><img src="${url(p.image)}" alt="" loading="lazy"></span>` : ""}
+    <h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><span class="mono ctx">${esc([p.context, String(p.context).includes(p.year) ? "" : p.year].filter(Boolean).join(" · "))}</span></button>`).join("")}</div>` : ""}
   ${acts.length ? sh("Leadership &amp; activities", "timeline", "Timeline") + `<div class="group">${acts.map(x => `<div class="act"><div class="row"><span class="k">${esc(x.title)}${x.org ? ` · ${esc(x.org)}` : ""}</span><span class="v">${esc(x.date)}</span></div>${pts(x.text)}</div>`).join("")}</div>` : ""}
   ${awards.length ? sh("Achievements", "awards") + `<div class="group">${awards.map(a => `<div class="row"><span class="k">${esc(a.title)}</span><span class="v">${esc(a.note)}</span></div>`).join("")}</div>` : ""}
   ${DATA.skills.length ? sh("Skills", "skills", "Skills &amp; education") + `<div class="skl">${DATA.skills.map(g => `<div><h3>${esc(g.group)}</h3>${chips(g.items)}</div>`).join("")}</div>` : ""}
@@ -312,7 +312,7 @@ const vPhotos = () => {
   const list = albumList(), n = list.length, i = S.photo, p = list[i], name = S.album === null ? "Photos" : S.album || "Other";
   const up = S.album === null ? "" : `<button class="back" data-album-back>${I.back}All albums</button>`;
   if (p) return `<div class="ptool"><button class="back" data-photo="-1">${I.back}${esc(name)}</button><span class="v">${i + 1} of ${n}</span><span class="sp"></span>
-    <button class="nav" data-photo="${(i - 1 + n) % n}" aria-label="Previous photo">${I.back}</button><button class="nav" data-photo="${(i + 1) % n}" aria-label="Next photo">${I.fwd}</button></div>
+    <button class="nav" data-photo="${(i - 1 + n) % n}" data-dir="-1" aria-label="Previous photo">${I.back}</button><button class="nav" data-photo="${(i + 1) % n}" data-dir="1" aria-label="Next photo">${I.fwd}</button></div>
     <figure class="pview"><img src="${url(p.image)}" alt="${esc(p.caption || "Photo " + (i + 1))}">${p.caption || p.date ? `<figcaption>${esc(p.caption)}${p.caption && p.date ? " · " : ""}${esc(p.date)}</figcaption>` : ""}</figure>`;
   return `${up}<div class="vhead"><h1>${esc(name)}</h1><p>${n} photo${n === 1 ? "" : "s"}</p></div>
     <div class="pgrid">${list.map((p, i) => `<button data-photo="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>`;
@@ -487,6 +487,7 @@ function geo(id) {
 }
 function paint(id) {
   const el = win(id); if (!el) return;
+  if (id === "about") stopReveal(); // its elements are about to be replaced
   const m = el.querySelector(".main"), top = m ? m.scrollTop : 0;
   el.querySelector(".wb").innerHTML = body(id);
   const m2 = el.querySelector(".main"); if (m2) m2.scrollTop = top;
@@ -518,6 +519,31 @@ function fly(el, id, out) {
   const k = [{transform: dock, opacity: .2}, {transform: "none", opacity: 1}];
   return el.animate(out ? k.reverse() : k, {duration: out ? 220 : 260, easing: out ? "cubic-bezier(.35,0,.65,1)" : "cubic-bezier(.15,.85,.25,1)", fill: out ? "forwards" : "none"});
 }
+const EASE = "cubic-bezier(.2,.8,.2,1)";
+// About Me's first open: blocks rise in as they scroll into view, staggered per batch. Paused animations hold them
+// hidden, so nothing is left on the elements and a repaint (theme switch) simply shows them.
+let revealed = false, stopReveal = () => {};
+calm.addEventListener("change", () => stopReveal()); // reduced motion switched on mid-visit: show everything now
+function reveal(el) {
+  if (revealed || calm.matches || !el.animate) return;
+  revealed = true;
+  const anims = new Map();
+  const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
+    const a = anims.get(e.target); io.unobserve(e.target);
+    a.effect.updateTiming({delay: Math.min(i, 8) * 55}); a.play();
+  }), {root: el.querySelector(".main")});
+  el.querySelectorAll(".heroph,.hero .art,.kick,.home h1,.lede,.home .btns,.facts,.sh,.home .card,.home .group,.skl>div").forEach(t => {
+    const a = t.animate([{opacity: 0, transform: "translateY(14px)"}, {opacity: 1, transform: "none"}], {duration: 480, easing: EASE, fill: "backwards"});
+    a.pause(); anims.set(t, a); io.observe(t);
+  });
+  stopReveal = () => { io.disconnect(); anims.forEach(a => a.cancel()); anims.clear(); stopReveal = () => {}; };
+}
+// Going deeper slides in from the right (1), going back from the left (-1).
+function slide(id, dir) {
+  const m = win(id)?.querySelector(".main");
+  if (m && !calm.matches && m.animate) m.animate([{opacity: 0, transform: `translateX(${dir * 18}px)`}, {opacity: 1, transform: "none"}], {duration: 240, easing: EASE});
+}
+const shown = id => W[id] && !W[id].min; // a window that is just opening already flies in, so it doesn't also slide
 function openApp(id) {
   if (!A[id]) return;
   menu(false);
@@ -536,8 +562,10 @@ function openApp(id) {
   geo(id); focus(id);
   if (hidden) fly(win(id), id);
   if (fresh) bounce(id);
+  if (fresh && id === "about") reveal(win(id));
 }
 function closeApp(id) {
+  if (id === "about") stopReveal();
   const el = win(id);
   if (el) { // id freed now so the app can reopen mid-animation
     const a = fly(el, id, true); el.id = ""; el.classList.add("closing");
@@ -613,14 +641,14 @@ document.addEventListener("click", async e => {
   else if (d.act === "min") minApp(id);
   else if (d.act === "max") { W[id].max = !W[id].max; geo(id); }
   else if (d.act === "snapL" || d.act === "snapR") snap(id, d.act === "snapR");
-  else if (d.proj || d.repo || "back" in d) { S.repo = d.proj || d.repo || null; openApp("hub"); paint("hub"); win("hub").querySelector(".main").scrollTop = 0; }
+  else if (d.proj || d.repo || "back" in d) { const live = shown("hub"); S.repo = d.proj || d.repo || null; openApp("hub"); paint("hub"); win("hub").querySelector(".main").scrollTop = 0; if (live) slide("hub", S.repo ? 1 : -1); }
   else if (d.filter) { S.filter = d.filter; paint("hub"); }
   else if (d.act === "reload") paint("contact");
   else if (d.page) { S.page = d.page; paint("contact"); }
-  else if (d.note) { S.note = d.note; openApp("notes"); paint("notes"); }
+  else if (d.note) { const live = shown("notes"), at = n => DATA.notes.findIndex(x => x.id === n), dir = at(d.note) < at(S.note) ? -1 : 1; S.note = d.note; openApp("notes"); paint("notes"); if (live) slide("notes", dir); }
   else if ("albumOpen" in d) { S.album = d.albumOpen; S.photo = +d.idx; openApp("photos"); paint("photos"); }
-  else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
-  else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; }
+  else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; slide("photos", S.album === null ? -1 : 1); }
+  else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; slide("photos", +d.dir || (S.photo < 0 ? -1 : 1)); }
   else if (b.id === "spotBtn") spot($("#spot").hidden);
   else if (d.spot) runSpot(+d.spot);
   else if (d.pane) { S.pane = d.pane; paint("prefs"); }
@@ -681,7 +709,7 @@ document.addEventListener("keydown", e => {
     e.preventDefault(); e.code === "KeyW" ? closeApp(front()) : minApp(front()); return;
   }
   if (S.front === "photos" && S.photo >= 0 && (e.key === "ArrowLeft" || e.key === "ArrowRight") && !e.target.matches("input,textarea")) {
-    const n = albumList().length; S.photo = (S.photo + (e.key === "ArrowRight" ? 1 : n - 1)) % n; paint("photos");
+    const n = albumList().length; S.photo = (S.photo + (e.key === "ArrowRight" ? 1 : n - 1)) % n; paint("photos"); slide("photos", e.key === "ArrowRight" ? 1 : -1);
   }
 });
 
