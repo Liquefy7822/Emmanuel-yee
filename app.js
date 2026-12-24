@@ -312,7 +312,7 @@ const vPhotos = () => {
   const list = albumList(), n = list.length, i = S.photo, p = list[i], name = S.album === null ? "Photos" : S.album || "Other";
   const up = S.album === null ? "" : `<button class="back" data-album-back>${I.back}All albums</button>`;
   if (p) return `<div class="ptool"><button class="back" data-photo="-1">${I.back}${esc(name)}</button><span class="v">${i + 1} of ${n}</span><span class="sp"></span>
-    <button class="nav" data-photo="${(i - 1 + n) % n}" aria-label="Previous photo">${I.back}</button><button class="nav" data-photo="${(i + 1) % n}" aria-label="Next photo">${I.fwd}</button></div>
+    <button class="nav" data-photo="${(i - 1 + n) % n}" data-dir="-1" aria-label="Previous photo">${I.back}</button><button class="nav" data-photo="${(i + 1) % n}" data-dir="1" aria-label="Next photo">${I.fwd}</button></div>
     <figure class="pview"><img src="${url(p.image)}" alt="${esc(p.caption || "Photo " + (i + 1))}">${p.caption || p.date ? `<figcaption>${esc(p.caption)}${p.caption && p.date ? " · " : ""}${esc(p.date)}</figcaption>` : ""}</figure>`;
   return `${up}<div class="vhead"><h1>${esc(name)}</h1><p>${n} photo${n === 1 ? "" : "s"}</p></div>
     <div class="pgrid">${list.map((p, i) => `<button data-photo="${i}" aria-label="${esc(p.caption || "Photo " + (i + 1))}"><img src="${url(p.image)}" alt="" loading="lazy"></button>`).join("")}</div>`;
@@ -487,6 +487,7 @@ function geo(id) {
 }
 function paint(id) {
   const el = win(id); if (!el) return;
+  if (id === "about") stopReveal(); // its elements are about to be replaced
   const m = el.querySelector(".main"), top = m ? m.scrollTop : 0;
   el.querySelector(".wb").innerHTML = body(id);
   const m2 = el.querySelector(".main"); if (m2) m2.scrollTop = top;
@@ -521,7 +522,8 @@ function fly(el, id, out) {
 const EASE = "cubic-bezier(.2,.8,.2,1)";
 // About Me's first open: blocks rise in as they scroll into view, staggered per batch. Paused animations hold them
 // hidden, so nothing is left on the elements and a repaint (theme switch) simply shows them.
-let revealed = false;
+let revealed = false, stopReveal = () => {};
+calm.addEventListener("change", () => stopReveal()); // reduced motion switched on mid-visit: show everything now
 function reveal(el) {
   if (revealed || calm.matches || !el.animate) return;
   revealed = true;
@@ -534,6 +536,7 @@ function reveal(el) {
     const a = t.animate([{opacity: 0, transform: "translateY(14px)"}, {opacity: 1, transform: "none"}], {duration: 480, easing: EASE, fill: "backwards"});
     a.pause(); anims.set(t, a); io.observe(t);
   });
+  stopReveal = () => { io.disconnect(); anims.forEach(a => a.cancel()); anims.clear(); stopReveal = () => {}; };
 }
 // Going deeper slides in from the right (1), going back from the left (-1).
 function slide(id, dir) {
@@ -562,6 +565,7 @@ function openApp(id) {
   if (fresh && id === "about") reveal(win(id));
 }
 function closeApp(id) {
+  if (id === "about") stopReveal();
   const el = win(id);
   if (el) { // id freed now so the app can reopen mid-animation
     const a = fly(el, id, true); el.id = ""; el.classList.add("closing");
@@ -644,7 +648,7 @@ document.addEventListener("click", async e => {
   else if (d.note) { const live = shown("notes"), at = n => DATA.notes.findIndex(x => x.id === n), dir = at(d.note) < at(S.note) ? -1 : 1; S.note = d.note; openApp("notes"); paint("notes"); if (live) slide("notes", dir); }
   else if ("albumOpen" in d) { S.album = d.albumOpen; S.photo = +d.idx; openApp("photos"); paint("photos"); }
   else if ("albumBack" in d || "album" in d) { S.album = "albumBack" in d ? null : d.album; S.photo = -1; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; slide("photos", S.album === null ? -1 : 1); }
-  else if ("photo" in d) { const was = S.photo; S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; slide("photos", S.photo < 0 || (was >= 0 && S.photo !== (was + 1) % albumList().length) ? -1 : 1); }
+  else if ("photo" in d) { S.photo = +d.photo; paint("photos"); win("photos").querySelector(".main").scrollTop = 0; slide("photos", +d.dir || (S.photo < 0 ? -1 : 1)); }
   else if (b.id === "spotBtn") spot($("#spot").hidden);
   else if (d.spot) runSpot(+d.spot);
   else if (d.pane) { S.pane = d.pane; paint("prefs"); }
